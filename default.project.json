@@ -1,0 +1,12 @@
+{
+	"name": "TowerLab",
+	"tree": {
+		"$className": "DataModel",
+		"ServerStorage": {
+			"$className": "ServerStorage",
+			"TowerLab": {
+				"$path": "src"
+			}
+		}
+	}
+}
