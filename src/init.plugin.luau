@@ -232,6 +232,138 @@ local function ModuleCard(index: number, name: string, icon: string)
 	}
 end
 
+local function HomePage()
+	return new "Frame" {
+		Name = "HomePage",
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundTransparency = 1,
+		[Children] = {
+			gridCol(theme.PadXL, 80, 2),
+			padding(theme.PadXL),
+			ModuleCard(1, "Properties", icons.List),
+			ModuleCard(2, "Geometry", icons.Cube),
+			ModuleCard(3, "Lighting", icons.Bulb),
+			ModuleCard(4, "Utilities", icons.Tool),
+			ModuleCard(5, "Selection", icons.Pointer),
+			ModuleCard(5, "Color", icons.ColorPicker),
+			ModuleCard(6, "Package", icons.ArrowBigUpLines),
+			ModuleCard(7, "Convert", icons.ArrowsDiff),
+			--ModuleCard(8, "Managers", icons.Notes),
+		}
+	}
+end
+
+local function Navbar(order: number)
+	return new "Frame" {
+		Name = "Header",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 32),
+		BackgroundColor3 = theme.Surface,
+		[Children] = {
+			flexRow(theme.PadLG),
+			padding(theme.PadLG),
+			new "ImageLabel" {
+				LayoutOrder = 1,
+				Image = icons.Logo,
+				BackgroundTransparency = 1,
+				Size = UDim2.new(0, 0, 1, 0),
+				[Children] = {
+					aspect(),
+				}
+			},
+			new "TextButton" {
+				LayoutOrder = 2,
+				Size = UDim2.new(0, 0, 1, 0),
+				AutomaticSize = Enum.AutomaticSize.X,
+				AutoButtonColor = false,
+				BackgroundColor3 = theme.Background,
+				Text = "",
+				[Children] = {
+					growCustom(1),
+					rounding(theme.CornerRadius),
+					padding(theme.PadMD),
+					flexRow(theme.PadLG),
+
+					new "ImageLabel" {
+						LayoutOrder = 1,
+						Image = icons.Home,
+						BackgroundTransparency = 1,
+						Size = UDim2.new(0, 0, 1, 0),
+						[Children] = {
+							aspect(),
+						},
+					},
+
+					new "TextLabel" {
+						LayoutOrder = 2,
+						BackgroundTransparency = 1,
+						Size = UDim2.new(0, 0, 1, 0),
+						AutomaticSize = Enum.AutomaticSize.X,
+						Text = "Home",
+						TextColor3 = theme.Text,
+						Font = theme.Font,
+						TextScaled = true,
+						TextXAlignment = Enum.TextXAlignment.Left,
+					},
+				},
+			},
+			new "TextButton" {
+				LayoutOrder = 3,
+				Size = UDim2.new(0, 0, 1, 0),
+				AutomaticSize = Enum.AutomaticSize.X,
+				AutoButtonColor = false,
+				BackgroundColor3 = theme.Background,
+				Text = "",
+				[Children] = {
+					growCustom(3),
+					rounding(theme.CornerRadius),
+					padding(theme.PadMD),
+					flexRow(theme.PadLG),
+
+					new "ImageLabel" {
+						LayoutOrder = 1,
+						Image = icons.Search,
+						BackgroundTransparency = 1,
+						Size = UDim2.new(0, 0, 1, 0),
+						[Children] = {
+							aspect(),
+						},
+					},
+
+					new "TextLabel" {
+						LayoutOrder = 2,
+						BackgroundTransparency = 1,
+						Size = UDim2.new(0, 0, 1, 0),
+						AutomaticSize = Enum.AutomaticSize.X,
+						Text = "Go to...",
+						TextColor3 = theme.Text,
+						Font = theme.Font,
+						TextScaled = true,
+						TextXAlignment = Enum.TextXAlignment.Left,
+					},
+				},
+			},
+			--[[new "Frame" {
+				LayoutOrder = 3,
+				BackgroundTransparency = 1,
+				[Children] = {
+					grow(1),
+				}
+			},]]
+			new "ImageButton" {
+				LayoutOrder = 4,
+				Image = icons.Settings,
+				AutoButtonColor = false,
+				BackgroundTransparency = 1,
+				Size = UDim2.new(0, 0, 1, 0),
+				[Children] = {
+					aspect(),
+				}
+			}
+		}
+	}
+end
+
 --========== fusion ==========--
 local root = scope:New "Frame" {
 	Name = "Root",
@@ -241,132 +373,15 @@ local root = scope:New "Frame" {
 	Parent = widget,
 	[Children] = {
 		flexCol(),
-		new "Frame" {
-			Name = "Header",
-			LayoutOrder = 1,
-			Size = UDim2.new(1, 0, 0, 32),
-			BackgroundColor3 = theme.Surface,
-			[Children] = {
-				flexRow(theme.PadLG),
-				padding(theme.PadLG),
-				new "ImageLabel" {
-					LayoutOrder = 1,
-					Image = icons.Logo,
-					BackgroundTransparency = 1,
-					Size = UDim2.new(0, 0, 1, 0),
-					[Children] = {
-						aspect(),
-					}
-				},
-				new "TextButton" {
-					LayoutOrder = 2,
-					Size = UDim2.new(0, 0, 1, 0),
-					AutomaticSize = Enum.AutomaticSize.X,
-					AutoButtonColor = false,
-					BackgroundColor3 = theme.Background,
-					Text = "",
-					[Children] = {
-						growCustom(1),
-						rounding(theme.CornerRadius),
-						padding(theme.PadMD),
-						flexRow(theme.PadLG),
-
-						new "ImageLabel" {
-							LayoutOrder = 1,
-							Image = icons.Home,
-							BackgroundTransparency = 1,
-							Size = UDim2.new(0, 0, 1, 0),
-							[Children] = {
-								aspect(),
-							},
-						},
-
-						new "TextLabel" {
-							LayoutOrder = 2,
-							BackgroundTransparency = 1,
-							Size = UDim2.new(0, 0, 1, 0),
-							AutomaticSize = Enum.AutomaticSize.X,
-							Text = "Home",
-							TextColor3 = theme.Text,
-							Font = theme.Font,
-							TextScaled = true,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						},
-					},
-				},
-				new "TextButton" {
-					LayoutOrder = 3,
-					Size = UDim2.new(0, 0, 1, 0),
-					AutomaticSize = Enum.AutomaticSize.X,
-					AutoButtonColor = false,
-					BackgroundColor3 = theme.Background,
-					Text = "",
-					[Children] = {
-						growCustom(3),
-						rounding(theme.CornerRadius),
-						padding(theme.PadMD),
-						flexRow(theme.PadLG),
-
-						new "ImageLabel" {
-							LayoutOrder = 1,
-							Image = icons.Search,
-							BackgroundTransparency = 1,
-							Size = UDim2.new(0, 0, 1, 0),
-							[Children] = {
-								aspect(),
-							},
-						},
-
-						new "TextLabel" {
-							LayoutOrder = 2,
-							BackgroundTransparency = 1,
-							Size = UDim2.new(0, 0, 1, 0),
-							AutomaticSize = Enum.AutomaticSize.X,
-							Text = "Go to...",
-							TextColor3 = theme.Text,
-							Font = theme.Font,
-							TextScaled = true,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						},
-					},
-				},
-				--[[new "Frame" {
-					LayoutOrder = 3,
-					BackgroundTransparency = 1,
-					[Children] = {
-						grow(1),
-					}
-				},]]
-				new "ImageButton" {
-					LayoutOrder = 4,
-					Image = icons.Settings,
-					AutoButtonColor = false,
-					BackgroundTransparency = 1,
-					Size = UDim2.new(0, 0, 1, 0),
-					[Children] = {
-						aspect(),
-					}
-				}
-			}
-		},
+		Navbar(1),
 		new "Frame" {
 			Name = "Body",
-			LayoutOrder = 1,
+			LayoutOrder = 2,
 			Size = UDim2.new(1, 0, 1, 0),
 			BackgroundTransparency = 1,
 			[Children] = {
 				fill(),
-				gridCol(theme.PadXL, 80, 2),
-				padding(theme.PadXL),
-				ModuleCard(1, "Properties", icons.List),
-				ModuleCard(2, "Geometry", icons.Cube),
-				ModuleCard(3, "Lighting", icons.Bulb),
-				ModuleCard(4, "Utilities", icons.Tool),
-				ModuleCard(5, "Selection", icons.Pointer),
-				ModuleCard(5, "Color", icons.ColorPicker),
-				ModuleCard(6, "Package", icons.ArrowBigUpLines),
-				ModuleCard(7, "Convert", icons.ArrowsDiff),
-				--ModuleCard(8, "Managers", icons.Notes),
+				HomePage()
 			}
 		}
 	},
