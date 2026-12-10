@@ -4,6 +4,7 @@
 		"$className": "DataModel",
 		"ServerStorage": {
 			"$className": "ServerStorage",
+			"$ignoreUnknownInstances": true,
 			"TowerLab": {
 				"$path": "src"
 			}
