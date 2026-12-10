@@ -22,7 +22,9 @@ local icons = {
 	Notes = "rbxassetid://124152296626963",
 	ArrowsDiff = "rbxassetid://135006440626781",
 	Home = "rbxassetid://123209111521796",
-	Search = "rbxassetid://124720799360909"
+	Search = "rbxassetid://124720799360909",
+	Check = "rbxassetid://129170135048823",
+	X = "rbxassetid://119058583962559"
 }
 local theme = {
 	--========== SCALARS ==========--
@@ -386,42 +388,82 @@ end
 local function Checkbox(props: {
     Value: boolean?,
     OnChange: ((boolean) -> ())?,
+    Disabled: boolean?,
 })
     local checked = scope:Value(props.Value or false)
 
+    -- 0 = unchecked, 1 = checked
+    local progress = scope:Spring(
+        scope:Computed(function(use)
+            return if use(checked) then 1 else 0
+        end),
+        64
+    )
+
+    local backgroundColor = scope:Computed(function(use)
+        return theme.Surface:Lerp(theme.Accent, use(progress))
+    end)
+
+    local borderColor = scope:Computed(function(use)
+        return theme.Border:Lerp(theme.Accent, use(progress))
+    end)
+
     return new "TextButton" {
         Name = "Checkbox",
-        Size = UDim2.fromOffset(20, 20),
+        Size = UDim2.fromOffset(24, 24),
 
-        BackgroundColor3 = scope:Computed(function(use)
-            return if use(checked) then theme.Accent else theme.Background
-        end),
-
+        BackgroundColor3 = backgroundColor,
         Text = "",
         AutoButtonColor = false,
+        Active = not (props.Disabled or false),
 
         [Children] = {
             rounding(theme.CornerRadius),
 
             new "UIStroke" {
-                Color = theme.Border,
+                Color = borderColor,
                 Thickness = 1,
+                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
             },
 
-            new "TextLabel" {
-                Name = "Checkmark",
-                Size = UDim2.fromScale(1, 1),
-                BackgroundTransparency = 1,
-                Text = "✓",
-                TextColor3 = theme.AccentText,
-                TextSize = theme.FontMD,
-                Font = theme.FontBold,
+            -- Check icon
+            new "ImageLabel" {
+                Name = "CheckIcon",
+                Image = icons.Check,
+                ImageColor3 = theme.AccentText,
+                ImageTransparency = scope:Computed(function(use)
+                    return 1 - use(progress)
+                end),
 
-                Visible = checked,
+                Size = UDim2.fromOffset(14, 14),
+                Position = UDim2.fromScale(0.5, 0.5),
+                AnchorPoint = Vector2.new(0.5, 0.5),
+
+                BackgroundTransparency = 1,
+            },
+
+            -- X icon
+            new "ImageLabel" {
+                Name = "XIcon",
+                Image = icons.X,
+                ImageColor3 = theme.Muted,
+                ImageTransparency = scope:Computed(function(use)
+                    return use(progress)
+                end),
+
+                Size = UDim2.fromOffset(12, 12),
+                Position = UDim2.fromScale(0.5, 0.5),
+                AnchorPoint = Vector2.new(0.5, 0.5),
+
+                BackgroundTransparency = 1,
             },
         },
 
         [Fusion.OnEvent "Activated"] = function()
+            if props.Disabled then
+                return
+            end
+
             local nextValue = not Fusion.peek(checked)
             checked:set(nextValue)
 
