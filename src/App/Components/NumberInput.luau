@@ -3,6 +3,7 @@
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
 local Theme = require(script.Parent.Parent.Theme)
 local Layout = require(script.Parent.Parent.Utils.Layout)
+local Style = require(script.Parent.Parent.Utils.Style)
 
 local Children = Fusion.Children
 local OnEvent = Fusion.OnEvent
@@ -35,13 +36,12 @@ local function NumberInput(scope: Scope, props: {
 		ClearTextOnFocus = false,
 
 		[Children] = {
-			Layout.rounding(scope, Theme.Dimensions.CornerRadius),
-			Layout.padding(scope, Theme.Spacing.XS),
-			scope:New "UIStroke" {
+			Style.Corner(scope),
+			Layout.Pad(scope, { All = Theme.Spacing.XS }),
+			Style.Stroke(scope, {
 				Color = Theme.Colors.Border,
 				Thickness = Theme.Dimensions.Stroke,
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-			},
+			}),
 		},
 
 		[OnEvent "FocusLost"] = function(input: any)

@@ -30,8 +30,8 @@ local function HomePage(scope: Scope, props: {
 		BackgroundTransparency = 1,
 		[Children] = {
 			-- todo: experiment whether having the same LayoutOrder randomizes the order of cards or no (also check whether it depends on when you call the function, aka, the position in the script)
-			Layout.gridCol(scope, Theme.Spacing.LG, 80, 2),
-			Layout.padding(scope, Theme.Spacing.LG),
+			Layout.Grid(scope, { Count = 2, Gap = Theme.Spacing.LG, Cross = 80 }),
+			Layout.Pad(scope, { All = Theme.Spacing.LG }),
 			moduleCard(1, "Properties", Icons.List),
 			moduleCard(2, "Geometry", Icons.Cube),
 			moduleCard(3, "Lighting", Icons.Bulb),

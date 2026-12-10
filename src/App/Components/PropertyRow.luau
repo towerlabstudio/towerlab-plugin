@@ -18,7 +18,7 @@ local function PropertyRow(scope: Scope, props: {
 		BackgroundTransparency = 1,
 
 		[Children] = {
-			Layout.flexRow(scope, Theme.Spacing.LG),
+			Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.LG }),
 
 			scope:New "TextLabel" {
 				Name = "Label",
@@ -30,7 +30,7 @@ local function PropertyRow(scope: Scope, props: {
 				Font = Theme.Typography.Font,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				[Children] = {
-					Layout.padding(scope, Theme.Spacing.Field),
+					Layout.Pad(scope, { All = Theme.Spacing.Field }),
 				},
 			},
 

@@ -3,6 +3,7 @@
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
 local Theme = require(script.Parent.Parent.Theme)
 local Layout = require(script.Parent.Parent.Utils.Layout)
+local Style = require(script.Parent.Parent.Utils.Style)
 
 local Children = Fusion.Children
 local OnEvent = Fusion.OnEvent
@@ -28,15 +29,13 @@ local function ModuleCard(scope: Scope, props: {
 			end
 		end,
 		[Children] = {
-			Layout.rounding(scope, Theme.Dimensions.CornerRadius),
-			Layout.padding(scope, Theme.Spacing.Compact),
-			scope:New "UIListLayout" {
-				FillDirection = Enum.FillDirection.Vertical,
-				Padding = UDim.new(0, Theme.Spacing.Compact),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			},
+			Style.Corner(scope),
+			Layout.Pad(scope, { All = Theme.Spacing.Compact }),
+			Layout.List(scope, {
+				Gap = Theme.Spacing.Compact,
+				HAlign = "Center",
+				VAlign = "Center",
+			}),
 			scope:New "ImageLabel" {
 				LayoutOrder = 1,
 				Image = props.Icon,

@@ -34,7 +34,7 @@ local function mount(widget: DockWidgetPluginGui): AppHandle
 		BorderSizePixel = 0,
 		Parent = widget,
 		[Children] = {
-			Layout.flexCol(scope),
+			Layout.List(scope),
 			Navbar(scope, {
 				LayoutOrder = 1,
 				OnHome = function()
@@ -48,7 +48,7 @@ local function mount(widget: DockWidgetPluginGui): AppHandle
 				BackgroundTransparency = 0,
 				BackgroundColor3 = Theme.Colors.Background,
 				[Children] = {
-					Layout.fill(scope),
+					Layout.Flex(scope, { Mode = "Fill" }),
 					scope:Hydrate(HomePage(scope, {
 						OnNavigate = navigate,
 					})) {

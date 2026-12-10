@@ -18,8 +18,8 @@ local function PropertiesPage(scope: Scope)
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		[Children] = {
-			Layout.flexCol(scope, Theme.Spacing.XS),
-			Layout.padding(scope, Theme.Spacing.MD),
+			Layout.List(scope, { Gap = Theme.Spacing.XS }),
+			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 			PropertyRow(scope, {
 				Label = "Name",
 				Control = TextInput(scope, {

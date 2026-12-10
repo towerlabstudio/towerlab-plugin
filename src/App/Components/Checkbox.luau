@@ -3,7 +3,7 @@
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
 local Theme = require(script.Parent.Parent.Theme)
 local Icons = require(script.Parent.Parent.Icons)
-local Layout = require(script.Parent.Parent.Utils.Layout)
+local Style = require(script.Parent.Parent.Utils.Style)
 
 local Children = Fusion.Children
 local OnEvent = Fusion.OnEvent
@@ -41,13 +41,11 @@ local function Checkbox(scope: Scope, props: {
 		Active = not (props.Disabled or false),
 
 		[Children] = {
-			Layout.rounding(scope, Theme.Dimensions.CornerRadius),
-
-			scope:New "UIStroke" {
+			Style.Corner(scope),
+			Style.Stroke(scope, {
 				Color = borderColor,
 				Thickness = Theme.Dimensions.Stroke,
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-			},
+			}),
 
 			scope:New "ImageLabel" {
 				Name = "CheckIcon",
