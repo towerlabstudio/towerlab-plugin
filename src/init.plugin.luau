@@ -187,9 +187,19 @@ local function aspect(ratio: number?)
 end
 
 -- general
-local function new(class) 
+local function new(class)
 	return scope:New(class)
 end
+local function ShowIfEq(comp, var, eq)
+	return Hydrate(comp) {
+		Visible = scope:Computed(function(use)
+			return use(var) == eq
+		end),
+	}
+end
+
+--========== fusion values ==========--
+local currentPage = scope:Value("Home")
 
 --========== fusion components ==========--
 -- todo: experiment whether having the same LayoutOrder randomizes the order of cards or no (also check whether it depends on when you call the function, aka, the position in the script)
@@ -201,6 +211,9 @@ local function ModuleCard(index: number, name: string, icon: string)
 		Size = UDim2.new(1, 0, 1, 0),
 		AutoButtonColor = true,
 		Text = "",
+		[Fusion.OnEvent "Activated"] = function()
+			currentPage:set(name)
+		end,
 		[Children] = {
 			rounding(theme.CornerRadius),
 			padding(theme.PadLG),
@@ -232,6 +245,175 @@ local function ModuleCard(index: number, name: string, icon: string)
 	}
 end
 
+local function PropertyRow(label: string, control: Fusion.Child)
+    return new "Frame" {
+        Name = "PropertyRow",
+        Size = UDim2.new(1, 0, 0, 32),
+        BackgroundTransparency = 1,
+
+        [Children] = {
+            flexRow(theme.PadXL),
+
+            new "TextLabel" {
+                Name = "Label",
+                Size = UDim2.new(0.4, 0, 1, 0),
+                BackgroundTransparency = 1,
+                Text = label,
+                TextColor3 = theme.Text,
+                TextSize = theme.FontMD,
+                Font = theme.Font,
+                TextXAlignment = Enum.TextXAlignment.Left,
+            },
+
+            new "Frame" {
+                Name = "Control",
+                Size = UDim2.new(0.6, -theme.PadXL, 1, 0),
+                BackgroundTransparency = 1,
+
+                [Children] = { control },
+            },
+        },
+    }
+end
+
+local function TextInput(props: {
+    Value: string?,
+    Placeholder: string?,
+    OnChange: ((string) -> ())?,
+})
+    return new "TextBox" {
+        Name = "TextInput",
+        Size = UDim2.fromScale(1, 1),
+
+        BackgroundColor3 = theme.Background,
+        TextColor3 = theme.Text,
+        PlaceholderColor3 = theme.Muted,
+
+        Text = props.Value or "",
+        PlaceholderText = props.Placeholder or "",
+        TextSize = theme.FontMD,
+        Font = theme.Font,
+
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ClearTextOnFocus = false,
+
+        [Children] = {
+            rounding(theme.CornerRadius),
+            padding(theme.PadLG),
+        },
+
+        [Fusion.OnEvent "FocusLost"] = function(input)
+            if props.OnChange then
+                props.OnChange(input.Text)
+            end
+        end,
+    }
+end
+
+local function NumberInput(props: {
+    Value: number?,
+    Placeholder: string?,
+    Min: number?,
+    Max: number?,
+    OnChange: ((number) -> ())?,
+})
+    local initialValue = props.Value or 0
+
+    return new "TextBox" {
+        Name = "NumberInput",
+        Size = UDim2.fromScale(1, 1),
+
+        BackgroundColor3 = theme.Background,
+        TextColor3 = theme.Text,
+        PlaceholderColor3 = theme.Muted,
+
+        Text = tostring(initialValue),
+        PlaceholderText = props.Placeholder or "",
+        TextSize = theme.FontMD,
+        Font = theme.Font,
+
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ClearTextOnFocus = false,
+
+        [Children] = {
+            rounding(theme.CornerRadius),
+            padding(theme.PadLG),
+        },
+
+        [Fusion.OnEvent "FocusLost"] = function(input)
+            local value = tonumber(input.Text)
+
+            if value == nil then
+                input.Text = tostring(initialValue)
+                return
+            end
+
+            if props.Min then
+                value = math.max(props.Min, value)
+            end
+
+            if props.Max then
+                value = math.min(props.Max, value)
+            end
+
+            input.Text = tostring(value)
+
+            if props.OnChange then
+                props.OnChange(value)
+            end
+        end,
+    }
+end
+
+local function Checkbox(props: {
+    Value: boolean?,
+    OnChange: ((boolean) -> ())?,
+})
+    local checked = scope:Value(props.Value or false)
+
+    return new "TextButton" {
+        Name = "Checkbox",
+        Size = UDim2.fromOffset(20, 20),
+
+        BackgroundColor3 = scope:Computed(function(use)
+            return if use(checked) then theme.Accent else theme.Background
+        end),
+
+        Text = "",
+        AutoButtonColor = false,
+
+        [Children] = {
+            rounding(theme.CornerRadius),
+
+            new "UIStroke" {
+                Color = theme.Border,
+                Thickness = 1,
+            },
+
+            new "TextLabel" {
+                Name = "Checkmark",
+                Size = UDim2.fromScale(1, 1),
+                BackgroundTransparency = 1,
+                Text = "✓",
+                TextColor3 = theme.AccentText,
+                TextSize = theme.FontMD,
+                Font = theme.FontBold,
+
+                Visible = checked,
+            },
+        },
+
+        [Fusion.OnEvent "Activated"] = function()
+            local nextValue = not Fusion.peek(checked)
+            checked:set(nextValue)
+
+            if props.OnChange then
+                props.OnChange(nextValue)
+            end
+        end,
+    }
+end
+
 local function HomePage()
 	return new "Frame" {
 		Name = "HomePage",
@@ -256,12 +438,32 @@ end
 local function PropertiesPage()
 	return new "Frame" {
 		Name = "PropertiesPage",
-		Size = UDim2.new(1, 0, 1, 0),
-		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = theme.Background,
 		[Children] = {
-			flexCol(theme.PadXL),
+			flexCol(theme.PadLG),
 			padding(theme.PadXL),
-			
+			PropertyRow("Name", TextInput {
+				Value = "TowerLab",
+				Placeholder = "Enter name",
+				OnChange = function(value)
+					print("Name:", value)
+				end,
+			}),
+			PropertyRow("Transparency", NumberInput {
+				Value = 0.5,
+				Min = 0,
+				Max = 1,
+				OnChange = function(value)
+					print("Transparency:", value)
+				end,
+			}),
+			PropertyRow("Anchored", Checkbox {
+				Value = true,
+				OnChange = function(value)
+					print("Anchored:", value)
+				end,
+			}),
 		}
 	}
 end
@@ -378,6 +580,7 @@ local function Navbar(order: number)
 end
 
 --========== fusion ==========--
+-- https://github.com/dphfox/Fusion/blob/main/src/Instances/defaultProps.luau
 local root = scope:New "Frame" {
 	Name = "Root",
 	Size = UDim2.fromScale(1, 1),
@@ -394,7 +597,18 @@ local root = scope:New "Frame" {
 			BackgroundTransparency = 1,
 			[Children] = {
 				fill(),
-				HomePage()
+				ShowIfEq(HomePage(), currentPage, "Home"),
+				ShowIfEq(PropertiesPage(), currentPage, "Properties"),
+				--[[Hydrate(HomePage()) {
+                    Visible = scope:Computed(function(use)
+                        return use(currentPage) == "Home"
+                    end),
+                },
+                Hydrate(PropertiesPage()) {
+                    Visible = scope:Computed(function(use)
+                        return use(currentPage) == "Properties"
+                    end),
+                },]]
 			}
 		}
 	},
