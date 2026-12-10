@@ -1,0 +1,48 @@
+--!strict
+
+local Fusion = require(script.Parent.Parent.Parent.Fusion)
+local Theme = require(script.Parent.Parent.Theme)
+local Layout = require(script.Parent.Parent.Utils.Layout)
+
+local Children = Fusion.Children
+
+type Scope = Fusion.Scope<typeof(Fusion)>
+
+local function PropertyRow(scope: Scope, props: {
+	Label: string,
+	Control: Fusion.Child,
+})
+	return scope:New "Frame" {
+		Name = "PropertyRow",
+		Size = UDim2.new(1, 0, 0, 24),
+		BackgroundTransparency = 1,
+
+		[Children] = {
+			Layout.flexRow(scope, Theme.Spacing.LG),
+
+			scope:New "TextLabel" {
+				Name = "Label",
+				Size = UDim2.new(0.4, 0, 1, 0),
+				BackgroundTransparency = 1,
+				Text = props.Label,
+				TextColor3 = Theme.Colors.Text,
+				TextScaled = true,
+				Font = Theme.Typography.Font,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				[Children] = {
+					Layout.padding(scope, Theme.Spacing.Field),
+				},
+			},
+
+			scope:New "Frame" {
+				Name = "Control",
+				Size = UDim2.new(0.6, -Theme.Spacing.LG, 1, 0),
+				BackgroundTransparency = 1,
+
+				[Children] = { props.Control },
+			},
+		},
+	}
+end
+
+return PropertyRow
