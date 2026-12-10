@@ -493,6 +493,9 @@ local function Navbar(order: number)
 				AutoButtonColor = false,
 				BackgroundColor3 = theme.Background,
 				Text = "",
+				[Fusion.OnEvent "Activated"] = function()
+					currentPage:set("Home")
+				end,
 				[Children] = {
 					growCustom(1),
 					rounding(theme.CornerRadius),
