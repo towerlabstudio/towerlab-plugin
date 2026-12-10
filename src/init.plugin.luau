@@ -1,4 +1,6 @@
 --!strict
+local DEBUG = true
+
 local Fusion = require(script.Fusion)
 local Hydrate = Fusion.Hydrate
 local New = Fusion.New
@@ -43,7 +45,7 @@ local theme = {
 	-- smaller text
 	FontSM = 10,
 	-- fields and normal text
-	FontMD = 12,
+	FontMD = 12, -- 12
 	-- cards
 	FontLG = 16,
 	
@@ -86,7 +88,7 @@ widget.Title = "TowerLab"
 
 --========== toolbar ==========--
 local toolbar = plugin:CreateToolbar("TowerLab")
-local toggleButton = toolbar:CreateButton("TowerLab.Open", "Open Towerlab", icons.Logo, "TowerLab")
+local toggleButton = toolbar:CreateButton("TowerLab.Open", "Open TowerLab", icons.Logo, "TowerLab")
 
 toggleButton.Click:Connect(function()
 	widget.Enabled = not widget.Enabled
@@ -248,7 +250,7 @@ end
 local function PropertyRow(label: string, control: Fusion.Child)
     return new "Frame" {
         Name = "PropertyRow",
-        Size = UDim2.new(1, 0, 0, 32),
+        Size = UDim2.new(1, 0, 0, 24),
         BackgroundTransparency = 1,
 
         [Children] = {
@@ -260,9 +262,13 @@ local function PropertyRow(label: string, control: Fusion.Child)
                 BackgroundTransparency = 1,
                 Text = label,
                 TextColor3 = theme.Text,
-                TextSize = theme.FontMD,
+                --TextSize = theme.FontMD,
+				TextScaled = true,
                 Font = theme.Font,
                 TextXAlignment = Enum.TextXAlignment.Left,
+				[Children] = {
+					padding(theme.PadMD)
+				},
             },
 
             new "Frame" {
@@ -285,13 +291,14 @@ local function TextInput(props: {
         Name = "TextInput",
         Size = UDim2.fromScale(1, 1),
 
-        BackgroundColor3 = theme.Background,
+        BackgroundColor3 = theme.Surface,
         TextColor3 = theme.Text,
         PlaceholderColor3 = theme.Muted,
 
         Text = props.Value or "",
         PlaceholderText = props.Placeholder or "",
-        TextSize = theme.FontMD,
+        --TextSize = theme.FontMD,
+		TextScaled = true,
         Font = theme.Font,
 
         TextXAlignment = Enum.TextXAlignment.Left,
@@ -299,7 +306,12 @@ local function TextInput(props: {
 
         [Children] = {
             rounding(theme.CornerRadius),
-            padding(theme.PadLG),
+            padding(theme.PadMD),
+			new "UIStroke" {
+				Color = theme.Border,
+				Thickness = 1,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			}
         },
 
         [Fusion.OnEvent "FocusLost"] = function(input)
@@ -441,8 +453,8 @@ local function PropertiesPage()
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		[Children] = {
-			flexCol(theme.PadLG),
-			padding(theme.PadXL),
+			flexCol(theme.PadMD),
+			padding(12),
 			PropertyRow("Name", TextInput {
 				Value = "TowerLab",
 				Placeholder = "Enter name",
@@ -617,6 +629,31 @@ local root = scope:New "Frame" {
 		}
 	},
 }
+
+-- debug mode stuff
+local function exportGui()
+	local ServerStorage = game:GetService("ServerStorage")
+    local clone = root:Clone()
+	local gui = ServerStorage:FindFirstChild("TowerLabGui")
+	if gui then
+		gui:Destroy()
+		gui = nil
+	end
+	if not gui then
+		gui = Instance.new("ScreenGui")
+		gui.Name = "TowerLabGui"
+		gui.Parent = ServerStorage
+	end
+    clone.Parent = gui
+	local Selection = game:GetService("Selection")
+	Selection:Set({clone})
+end
+if DEBUG then
+	local exportButton = toolbar:CreateButton("TowerLab.Export", "Export TowerLab's UI", icons.Logo, "EXPORT")
+	exportButton.Click:Connect(function()
+		exportGui()
+	end)
+end
 
 -- cleanup
 plugin.Unloading:Connect(function()
