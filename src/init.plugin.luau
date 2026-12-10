@@ -439,7 +439,7 @@ local function PropertiesPage()
 	return new "Frame" {
 		Name = "PropertiesPage",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = theme.Background,
+		BackgroundTransparency = 1,
 		[Children] = {
 			flexCol(theme.PadLG),
 			padding(theme.PadXL),
@@ -597,21 +597,22 @@ local root = scope:New "Frame" {
 			Name = "Body",
 			LayoutOrder = 2,
 			Size = UDim2.new(1, 0, 1, 0),
-			BackgroundTransparency = 1,
+			BackgroundTransparency = 0,
+			BackgroundColor3 = theme.Background,
 			[Children] = {
 				fill(),
-				ShowIfEq(HomePage(), currentPage, "Home"),
-				ShowIfEq(PropertiesPage(), currentPage, "Properties"),
-				--[[Hydrate(HomePage()) {
+				--ShowIfEq(HomePage(), currentPage, "Home"),
+				--ShowIfEq(PropertiesPage(), currentPage, "Properties"),
+				scope:Hydrate(HomePage()) {
                     Visible = scope:Computed(function(use)
                         return use(currentPage) == "Home"
                     end),
                 },
-                Hydrate(PropertiesPage()) {
+                scope:Hydrate(PropertiesPage()) {
                     Visible = scope:Computed(function(use)
                         return use(currentPage) == "Properties"
                     end),
-                },]]
+                },
 			}
 		}
 	},
