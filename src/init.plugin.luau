@@ -306,7 +306,7 @@ local function TextInput(props: {
 
         [Children] = {
             rounding(theme.CornerRadius),
-            padding(theme.PadMD),
+            padding(4),
 			new "UIStroke" {
 				Color = theme.Border,
 				Thickness = 1,
@@ -335,13 +335,14 @@ local function NumberInput(props: {
         Name = "NumberInput",
         Size = UDim2.fromScale(1, 1),
 
-        BackgroundColor3 = theme.Background,
+        BackgroundColor3 = theme.Surface,
         TextColor3 = theme.Text,
         PlaceholderColor3 = theme.Muted,
 
         Text = tostring(initialValue),
         PlaceholderText = props.Placeholder or "",
-        TextSize = theme.FontMD,
+        --TextSize = theme.FontMD,
+		TextScaled = true,
         Font = theme.Font,
 
         TextXAlignment = Enum.TextXAlignment.Left,
@@ -349,7 +350,12 @@ local function NumberInput(props: {
 
         [Children] = {
             rounding(theme.CornerRadius),
-            padding(theme.PadLG),
+            padding(4),
+			new "UIStroke" {
+				Color = theme.Border,
+				Thickness = 1,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			}
         },
 
         [Fusion.OnEvent "FocusLost"] = function(input)
@@ -453,7 +459,7 @@ local function PropertiesPage()
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		[Children] = {
-			flexCol(theme.PadMD),
+			flexCol(4),
 			padding(12),
 			PropertyRow("Name", TextInput {
 				Value = "TowerLab",
