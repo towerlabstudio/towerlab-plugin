@@ -253,6 +253,19 @@ local function HomePage()
 	}
 end
 
+local function PropertiesPage()
+	return new "Frame" {
+		Name = "PropertiesPage",
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundTransparency = 1,
+		[Children] = {
+			flexCol(theme.PadXL),
+			padding(theme.PadXL),
+			
+		}
+	}
+end
+
 local function Navbar(order: number)
 	return new "Frame" {
 		Name = "Header",
