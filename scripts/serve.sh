@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -e
 
-rojo serve
+rojo serve default.project.json
