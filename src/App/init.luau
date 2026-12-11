@@ -4,6 +4,7 @@ local Fusion = require(script.Parent.Fusion)
 local Theme = require(script.Theme)
 local Layout = require(script.Utils.Layout)
 local Navbar = require(script.Layout.Navbar)
+local PageRouter = require(script.PageRouter)
 local HomePage = require(script.Pages.HomePage)
 local PropertiesPage = require(script.Pages.PropertiesPage)
 
@@ -16,9 +17,10 @@ export type AppHandle = {
 	destroy: () -> (),
 }
 
--- The app owns the root scope. Both pages stay mounted for that scope's
--- lifetime and only toggle Visible, so they share it instead of taking
--- child scopes. The plugin script destroys this scope on unload.
+-- The app owns the root scope. A page mounts into an inner scope when it
+-- becomes active, stays through its exit spring, and that scope is destroyed
+-- once the spring settles at zero. Unload cleans the root scope and any page
+-- scopes still inside it.
 local function mount(widget: DockWidgetPluginGui): AppHandle
 	local scope = Fusion.scoped(Fusion)
 	local currentPage = scope:Value("Home")
@@ -26,6 +28,33 @@ local function mount(widget: DockWidgetPluginGui): AppHandle
 	local function navigate(page: string)
 		currentPage:set(page)
 	end
+
+	local body = scope:New "Frame" {
+		Name = "Body",
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = Theme.Colors.Background,
+		ClipsDescendants = true,
+		[Children] = {
+			Layout.Flex(scope, { Mode = "Fill" }),
+		},
+	}
+
+	PageRouter(scope, {
+		Parent = body,
+		CurrentPage = currentPage,
+		Pages = {
+			Home = function(pageScope)
+				return HomePage(pageScope, {
+					OnNavigate = navigate,
+				})
+			end,
+			Properties = function(pageScope)
+				return PropertiesPage(pageScope)
+			end,
+		},
+	})
 
 	local root = scope:New "Frame" {
 		Name = "Root",
@@ -41,28 +70,7 @@ local function mount(widget: DockWidgetPluginGui): AppHandle
 					navigate("Home")
 				end,
 			}),
-			scope:New "Frame" {
-				Name = "Body",
-				LayoutOrder = 2,
-				Size = UDim2.new(1, 0, 1, 0),
-				BackgroundTransparency = 0,
-				BackgroundColor3 = Theme.Colors.Background,
-				[Children] = {
-					Layout.Flex(scope, { Mode = "Fill" }),
-					scope:Hydrate(HomePage(scope, {
-						OnNavigate = navigate,
-					})) {
-						Visible = scope:Computed(function(use)
-							return use(currentPage) == "Home"
-						end),
-					},
-					scope:Hydrate(PropertiesPage(scope)) {
-						Visible = scope:Computed(function(use)
-							return use(currentPage) == "Properties"
-						end),
-					},
-				},
-			},
+			body,
 		},
 	}
 

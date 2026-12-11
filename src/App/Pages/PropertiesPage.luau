@@ -8,7 +8,7 @@ local TextInput = require(script.Parent.Parent.Components.TextInput)
 local NumberInput = require(script.Parent.Parent.Components.NumberInput)
 local Checkbox = require(script.Parent.Parent.Components.Checkbox)
 
-local Children = Fusion.Children
+local Children = Fusion.Children 
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
