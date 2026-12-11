@@ -31,6 +31,7 @@ type PageRecord = {
 local function PageRouter(scope: Scope, props: {
 	Parent: GuiObject,
 	CurrentPage: Fusion.Value<string, any>,
+	Backward: Fusion.Value<boolean, any>,
 	Pages: { [string]: PageBuilder },
 })
 	local records: { [string]: PageRecord } = {}
@@ -52,21 +53,22 @@ local function PageRouter(scope: Scope, props: {
 		Fusion.doCleanup(record.scope)
 	end
 
-	local function beginExit(record: PageRecord)
-		-- Swap to the left-hand path only once the page is resting on screen.
-		-- Both formulas agree at t = 1, so this does not jump. Cancelling an
-		-- entrance keeps the right-hand path and the spring reverses along it.
-		if peek(record.fromRight) and math.abs(1 - peek(record.progress)) <= REST then
-			record.fromRight:set(false)
+	local function beginExit(record: PageRecord, backward: boolean)
+		-- At rest both sides meet at the center, so the exit direction can
+		-- change without a jump. Forward leaves to the left (fromRight false).
+		-- Backward leaves to the right. A page still in motion keeps its path.
+		if math.abs(1 - peek(record.progress)) <= REST then
+			record.fromRight:set(backward)
 		end
 		record.goal:set(0)
 	end
 
-	local function mount(pageName: string, atRest: boolean)
+	local function mount(pageName: string, atRest: boolean, backward: boolean)
 		local pageScope = Fusion.innerScope(scope) :: Scope
 		local goal = pageScope:Value(if atRest then 1 else 0)
 		local progress = pageScope:Spring(goal, SPRING_SPEED, SPRING_DAMPING)
-		local fromRight = pageScope:Value(true)
+		-- Forward entrances start off the right edge. Backward ones start off the left.
+		local fromRight = pageScope:Value(if atRest then true else not backward)
 		local record: PageRecord = {
 			alive = true,
 			scope = pageScope,
@@ -121,19 +123,20 @@ local function PageRouter(scope: Scope, props: {
 
 	local function sync()
 		local pageName = peek(props.CurrentPage)
+		local backward = peek(props.Backward)
 		local atRest = not hasShown
 		hasShown = true
 		activeName = pageName
 
 		if props.Pages[pageName] ~= nil and records[pageName] == nil then
-			mount(pageName, atRest)
+			mount(pageName, atRest, backward)
 		end
 
 		for name, record in records do
 			if name == pageName then
 				record.goal:set(1)
 			else
-				beginExit(record)
+				beginExit(record, backward)
 			end
 		end
 	end

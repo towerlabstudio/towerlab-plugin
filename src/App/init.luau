@@ -24,8 +24,10 @@ export type AppHandle = {
 local function mount(widget: DockWidgetPluginGui): AppHandle
 	local scope = Fusion.scoped(Fusion)
 	local currentPage = scope:Value("Home")
+	local navigatingBackward = scope:Value(false)
 
-	local function navigate(page: string)
+	local function navigate(page: string, backward: boolean?)
+		navigatingBackward:set(backward == true)
 		currentPage:set(page)
 	end
 
@@ -44,6 +46,7 @@ local function mount(widget: DockWidgetPluginGui): AppHandle
 	PageRouter(scope, {
 		Parent = body,
 		CurrentPage = currentPage,
+		Backward = navigatingBackward,
 		Pages = {
 			Home = function(pageScope)
 				return HomePage(pageScope, {
@@ -67,7 +70,7 @@ local function mount(widget: DockWidgetPluginGui): AppHandle
 			Navbar(scope, {
 				LayoutOrder = 1,
 				OnHome = function()
-					navigate("Home")
+					navigate("Home", true)
 				end,
 			}),
 			body,
