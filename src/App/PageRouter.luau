@@ -1,7 +1,6 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Fusion)
-local Theme = require(script.Parent.Theme)
 
 local peek = Fusion.peek
 
@@ -14,11 +13,12 @@ export type PageBuilder = (scope: Scope) -> Instance
 local SPRING_FREQUENCY = 6
 local SPRING_DAMPING = 1
 local SPRING_SPEED = SPRING_FREQUENCY * math.pi * 2
-local SLIDE_PIXELS = 30
+-- Full page width. 1 is off to the right, -1 is off to the left, 0 is centered.
+local SLIDE_SCALE = 1
 local SETTLED = 1e-4
--- A page this close to center is treated as resting. The path swap happens
--- where both formulas meet, so the jump stays under a pixel.
-local REST_PIXELS = 0.5
+-- Remaining travel this small counts as resting, so a finished page exits left
+-- without a visible jump. An in-progress entrance reverses along the same path.
+local REST = 1e-3
 
 type PageRecord = {
 	alive: boolean,
@@ -56,8 +56,7 @@ local function PageRouter(scope: Scope, props: {
 		-- Swap to the left-hand path only once the page is resting on screen.
 		-- Both formulas agree at t = 1, so this does not jump. Cancelling an
 		-- entrance keeps the right-hand path and the spring reverses along it.
-		local remaining = math.abs(1 - peek(record.progress)) * SLIDE_PIXELS
-		if peek(record.fromRight) and remaining <= REST_PIXELS then
+		if peek(record.fromRight) and math.abs(1 - peek(record.progress)) <= REST then
 			record.fromRight:set(false)
 		end
 		record.goal:set(0)
@@ -87,9 +86,6 @@ local function PageRouter(scope: Scope, props: {
 			return use(goal) == 0 and math.abs(use(progress)) <= SETTLED
 		end)
 
-		-- CanvasGroup.GroupTransparency does not composite in this dock widget,
-		-- so a background-colored veil over the page is what actually fades it.
-		-- t = 1 is fully shown, which means the veil is fully transparent.
 		local content = props.Pages[pageName](pageScope)
 		pageScope:New "Frame" {
 			Name = pageName .. "Host",
@@ -104,24 +100,13 @@ local function PageRouter(scope: Scope, props: {
 				return use(props.CurrentPage) == pageName
 			end),
 			Position = pageScope:Computed(function(use)
-				local slide = (1 - use(progress)) * SLIDE_PIXELS
+				local slide = (1 - use(progress)) * SLIDE_SCALE
 				if not use(fromRight) then
 					slide = -slide
 				end
-				return UDim2.fromOffset(slide, 0)
+				return UDim2.fromScale(slide, 0)
 			end),
-			[Fusion.Children] = {
-				content,
-				pageScope:New "Frame" {
-					Name = "Fade",
-					Size = UDim2.fromScale(1, 1),
-					BackgroundColor3 = Theme.Colors.Background,
-					BackgroundTransparency = progress,
-					BorderSizePixel = 0,
-					ZIndex = 10,
-					Active = false,
-				},
-			},
+			[Fusion.Children] = { content },
 		}
 
 		pageScope:Observer(restingOut):onChange(function()
