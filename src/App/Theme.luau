@@ -17,22 +17,23 @@ local function shade(color: Color3, amount: number): Color3
 end
 
 local Theme = {
+	-- here is my very own semantic ui design system, inspired by studio (and currently using its colors)
+	-- Background: app bg
+	-- Text: text
+	-- Surface: bg of card, button, input
+	-- Muted: secondary text
+	-- Disabled: disabled text
+	-- Border: border of card, butto, input
+	-- Accent: primary button bg
+	-- AccentText: primary button text
 	Colors = {
-		-- app bg
 		Background = Color3.fromRGB(25, 26, 31),
-		-- text
-		Text = Color3.fromRGB(255, 255, 255),
-		-- card
+		Text = Color3.fromRGB(240, 241, 245),
 		Surface = Color3.fromRGB(32, 34, 39),
-		-- secondary text
 		Muted = Color3.fromRGB(106, 111, 129),
-		-- disabled text
 		Disabled = Color3.fromRGB(73, 77, 90),
-		-- card border
 		Border = Color3.fromRGB(40, 41, 49),
-		-- primary button
 		Accent = Color3.fromRGB(45, 212, 191),
-		-- primary button text
 		AccentText = Color3.fromRGB(15, 25, 25),
 	},
 
@@ -48,6 +49,7 @@ local Theme = {
 	shade = shade,
 
 	Typography = {
+		-- font used literally everywhere
 		Font = Enum.Font.BuilderSans,
 		FontBold = Enum.Font.BuilderSansBold,
 		-- smaller text
