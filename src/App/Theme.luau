@@ -39,12 +39,17 @@ local Theme = {
 		AccentBorder = Color3.fromRGB(22, 107, 96)
 	},
 
-	-- Positive lightens toward white, negative darkens toward black.
+	-- Positive lightens toward white, negative darkens toward black (fed to shade())
+	-- Selected: solid primary button and module card on active
+	-- Pressed: solid primary button and module card on press
+	-- Hover: solid primary button on hover
+	-- SubtleHover: solid surface button, the select field, select row, and module card on hover
+	-- SubtlePressed: outline and ghost surface buttons while they are pressed
 	ColorModifiers = {
 		Selected = 0.16,
-		Pressed = -0.12,
+		Pressed = -0.12, -- -0.12
 		Hover = 0.12,
-		SubtleHover = 0.05,
+		SubtleHover = 0.05, -- 0.1
 		SubtlePressed = 0.08,
 	},
 
