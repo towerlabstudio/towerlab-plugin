@@ -89,7 +89,7 @@ local function PropertiesPage(scope: Scope)
 			scope:New "Frame" {
 				Name = "Actions",
 				LayoutOrder = 6,
-				Size = UDim2.new(1, 0, 0, 24),
+				Size = UDim2.new(1, 0, 0, 32),
 				BackgroundTransparency = 1,
 				[Children] = {
 					Layout.List(scope, {
@@ -121,6 +121,7 @@ local function PropertiesPage(scope: Scope)
 						Text = "Reset",
 						Variant = "Solid",
 						Color = "Surface",
+						Size = "LG",
 						OnClick = function()
 							print("Reset")
 						end,

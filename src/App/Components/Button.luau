@@ -33,24 +33,24 @@ type Metrics = {
 
 local SIZES: { [string]: Metrics } = {
 	SM = {
-		Height = 20,
-		PadX = 8,
-		Icon = 12,
-		Text = Theme.Typography.SizeSM,
-		Gap = 4,
-	},
-	MD = {
 		Height = 24,
 		PadX = 10,
 		Icon = 14,
 		Text = Theme.Typography.SizeMD,
 		Gap = 6,
 	},
-	LG = {
+	MD = {
 		Height = 32,
 		PadX = 12,
 		Icon = 16,
 		Text = Theme.Typography.SizeLG,
+		Gap = 8,
+	},
+	LG = {
+		Height = 40,
+		PadX = 16,
+		Icon = 20,
+		Text = 20,
 		Gap = 8,
 	},
 }
