@@ -59,7 +59,7 @@ local function GeometryPage(scope: Scope)
 
             Button(scope, {
                 LayoutOrder = 2,
-                Text = "Hollow Out",
+                Text = "Make Hollow",
                 Icon = Icons.BoxModel2,
                 Variant = "Solid",
                 Color = "Primary",
