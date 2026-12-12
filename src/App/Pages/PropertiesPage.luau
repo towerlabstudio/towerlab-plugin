@@ -88,34 +88,10 @@ local function PropertiesPage(scope: Scope)
 					end,
 				}),
 			}),
-			Button(scope, {
-				LayoutOrder = 5,
-				Text = "Apply",
-				Icon = Icons.Check,
-				Dir = "Col",
-				Variant = "Solid",
-				Color = "Surface",
-				Disabled = true,
-				OnClick = function()
-					print("Apply")
-				end,
-			}),
-			Button(scope, {
-				LayoutOrder = 5,
-				Text = "Apply",
-				Icon = Icons.Check,
-				Dir = "Col",
-				Variant = "Solid",
-				Color = "Primary",
-				Disabled = true,
-				OnClick = function()
-					print("Apply")
-				end,
-			}),
 			scope:New "Frame" {
 				Name = "Actions",
 				LayoutOrder = 6,
-				Size = UDim2.new(1, 0, 0, 32),
+				Size = UDim2.new(1, 0, 0, 34),
 				BackgroundTransparency = 1,
 				[Children] = {
 					Layout.List(scope, {
