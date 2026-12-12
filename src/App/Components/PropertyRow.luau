@@ -11,9 +11,11 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local function PropertyRow(scope: Scope, props: {
 	Label: string,
 	Control: Fusion.Child,
+	LayoutOrder: number?,
 })
 	return scope:New "Frame" {
 		Name = "PropertyRow",
+		LayoutOrder = props.LayoutOrder or 0,
 		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
 

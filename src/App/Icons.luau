@@ -16,4 +16,5 @@ return {
 	Search = "rbxassetid://124720799360909",
 	Check = "rbxassetid://129170135048823",
 	X = "rbxassetid://119058583962559",
+	ChevronUp = "rbxassetid://106351068620222",
 }

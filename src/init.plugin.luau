@@ -8,6 +8,7 @@ local Icons = require(script.App.Icons)
 local widgetInfo = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Left, false, false, 400, 500, 300, 250)
 local widget = plugin:CreateDockWidgetPluginGuiAsync("TowerLab.Main", widgetInfo)
 widget.Title = "TowerLab"
+widget.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
 --========== toolbar ==========--
 local toolbar = plugin:CreateToolbar("TowerLab")
