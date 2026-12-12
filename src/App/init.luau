@@ -11,6 +11,7 @@ local LightingPage = require(script.Pages.LightingPage)
 local LightingPreview = require(script.Modules.Lighting.LightingPreview)
 local SelectionPage = require(script.Pages.SelectionPage)
 local BoxSelect = require(script.Modules.Selection.BoxSelect)
+local GeometryPage = require(script.Pages.GeometryPage)
 
 local Children = Fusion.Children
 
@@ -65,6 +66,9 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 			end,
 			bs = function(pageScope)
 				return SelectionPage(pageScope)
+			end,
+			gt = function(pageScope)
+				return GeometryPage(pageScope)
 			end,
 		},
 	})
