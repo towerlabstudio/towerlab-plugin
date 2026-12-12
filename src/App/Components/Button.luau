@@ -55,14 +55,6 @@ local SIZES: { [string]: Metrics } = {
 	},
 }
 
-local function lighten(color: Color3, amount: number): Color3
-	return color:Lerp(Color3.new(1, 1, 1), amount)
-end
-
-local function darken(color: Color3, amount: number): Color3
-	return color:Lerp(Color3.new(0, 0, 0), amount)
-end
-
 local function paint(
 	variant: string,
 	tone: string,
@@ -85,12 +77,12 @@ local function paint(
 	if variant == "Solid" and tone == "Primary" then
 		local background = Theme.Colors.Accent
 		if isSelected then
-			background = lighten(background, 0.16)
+			background = Theme.shade(background, Theme.ColorModifiers.Selected)
 		end
 		if isPressed then
-			background = darken(background, 0.12)
+			background = Theme.shade(background, Theme.ColorModifiers.Pressed)
 		elseif isHovered then
-			background = lighten(background, 0.12)
+			background = Theme.shade(background, Theme.ColorModifiers.Hover)
 		end
 		return {
 			Background = background,
@@ -105,7 +97,7 @@ local function paint(
 		if isPressed then
 			background = Theme.Colors.Background
 		elseif isHovered then
-			background = lighten(background, 0.1)
+			background = Theme.shade(background, Theme.ColorModifiers.SubtleHover)
 		end
 		return {
 			Background = background,
@@ -137,7 +129,7 @@ local function paint(
 		if primary then
 			transparency = 0.55
 		else
-			background = lighten(Theme.Colors.Surface, 0.08)
+			background = Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.SubtlePressed)
 			transparency = 0
 		end
 	elseif isHovered then

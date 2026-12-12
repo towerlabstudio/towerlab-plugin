@@ -25,10 +25,6 @@ type Choice = {
 	Label: string,
 }
 
-local function lighten(color: Color3, amount: number): Color3
-	return color:Lerp(Color3.new(1, 1, 1), amount)
-end
-
 local function labelFor(value: any, label: any): string
 	if typeof(label) == "string" and label ~= "" then
 		return label
@@ -139,7 +135,7 @@ local function Select(scope: Scope, props: {
 			return Theme.Colors.Background
 		end
 		if use(hovered) or use(open) then
-			return lighten(Theme.Colors.Surface, 0.08)
+			return Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.SubtleHover)
 		end
 		return Theme.Colors.Surface
 	end), SPRING_SPEED, 1)
@@ -205,7 +201,7 @@ local function Select(scope: Scope, props: {
 				if use(current) == choice.Value then
 					return Theme.Colors.Surface:Lerp(Theme.Colors.Accent, 0.18)
 				end
-				return lighten(Theme.Colors.Surface, 0.08)
+				return Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.SubtleHover)
 			end),
 			BackgroundTransparency = scope:Computed(function(use)
 				if use(hot) or use(current) == choice.Value then

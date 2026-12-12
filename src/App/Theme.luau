@@ -1,5 +1,21 @@
 --!strict
 
+local function lighten(color: Color3, amount: number): Color3
+	return color:Lerp(Color3.new(1, 1, 1), amount)
+end
+
+local function darken(color: Color3, amount: number): Color3
+	return color:Lerp(Color3.new(0, 0, 0), amount)
+end
+
+local function shade(color: Color3, amount: number): Color3
+	if amount >= 0 then
+		return lighten(color, amount)
+	else
+		return darken(color, -amount)
+	end
+end
+
 local Theme = {
 	Colors = {
 		-- app bg
@@ -19,6 +35,17 @@ local Theme = {
 		-- primary button text
 		AccentText = Color3.fromRGB(15, 25, 25),
 	},
+
+	-- Positive lightens toward white, negative darkens toward black.
+	ColorModifiers = {
+		Selected = 0.16,
+		Pressed = -0.12,
+		Hover = 0.12,
+		SubtleHover = 0.1,
+		SubtlePressed = 0.08,
+	},
+
+	shade = shade,
 
 	Typography = {
 		Font = Enum.Font.BuilderSans,
