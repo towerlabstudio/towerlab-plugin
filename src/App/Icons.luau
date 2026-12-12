@@ -4,6 +4,7 @@ return {
 	Logo = "rbxassetid://95508113614467",
 	LightingChangerPreview = "rbxassetid://82347934872835",
 	BoxSelect = "rbxassetid://87694603640772",
+	GeometryTools = "rbxassetid://81226120972143",
 
 	Settings = "rbxassetid://123802788977158",
 	List = "rbxassetid://132293869106608",
