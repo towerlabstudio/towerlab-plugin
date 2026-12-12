@@ -22,7 +22,8 @@ local function PropertiesPage(scope: Scope)
 
 	return scope:New "Frame" {
 		Name = "PropertiesPage",
-		Size = UDim2.fromScale(1, 1),
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		[Children] = {
 			Layout.List(scope, { Gap = Theme.Spacing.XS }),

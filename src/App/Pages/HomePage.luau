@@ -26,7 +26,8 @@ local function HomePage(scope: Scope, props: {
 
 	return scope:New "Frame" {
 		Name = "HomePage",
-		Size = UDim2.new(1, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		[Children] = {
 			-- todo: experiment whether having the same LayoutOrder randomizes the order of cards or no (also check whether it depends on when you call the function, aka, the position in the script)

@@ -1,6 +1,7 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Fusion)
+local Theme = require(script.Parent.Theme)
 
 local peek = Fusion.peek
 
@@ -89,18 +90,20 @@ local function PageRouter(scope: Scope, props: {
 		end)
 
 		local content = props.Pages[pageName](pageScope)
+		local active = pageScope:Computed(function(use)
+			return use(props.CurrentPage) == pageName
+		end)
 		pageScope:New "Frame" {
 			Name = pageName .. "Host",
 			Parent = props.Parent,
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
+			ClipsDescendants = true,
 			ZIndex = pageScope:Computed(function(use)
-				return if use(props.CurrentPage) == pageName then 2 else 1
+				return if use(active) then 2 else 1
 			end),
-			Interactable = pageScope:Computed(function(use)
-				return use(props.CurrentPage) == pageName
-			end),
+			Interactable = active,
 			Position = pageScope:Computed(function(use)
 				local slide = (1 - use(progress)) * SLIDE_SCALE
 				if not use(fromRight) then
@@ -108,7 +111,22 @@ local function PageRouter(scope: Scope, props: {
 				end
 				return UDim2.fromScale(slide, 0)
 			end),
-			[Fusion.Children] = { content },
+			[Fusion.Children] = {
+				pageScope:New "ScrollingFrame" {
+					Name = "Scroll",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					CanvasSize = UDim2.fromScale(0, 0),
+					AutomaticCanvasSize = Enum.AutomaticSize.Y,
+					ScrollingDirection = Enum.ScrollingDirection.Y,
+					ScrollBarThickness = 4,
+					ScrollBarImageColor3 = Theme.Colors.Muted,
+					ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
+					ScrollingEnabled = active,
+					[Fusion.Children] = { content },
+				},
+			},
 		}
 
 		pageScope:Observer(restingOut):onChange(function()
