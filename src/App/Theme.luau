@@ -55,6 +55,7 @@ local Theme = {
 			Selected = 0.18,
 		},
 		Subtle = {
+			Hover = 0,
 			Pressed = 0.08,
 		},
 	},

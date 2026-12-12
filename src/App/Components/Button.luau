@@ -142,6 +142,7 @@ local function paint(
 				then accentTransparency.SelectedHover
 				else accentTransparency.Hover
 		else
+			background = Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.Subtle.Hover)
 			transparency = 0
 		end
 	end
