@@ -60,17 +60,17 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 					OnNavigate = navigate,
 				})
 			end,
-			Properties = function(pageScope)
-				return PropertiesPage(pageScope)
-			end,
-			Lighting = function(pageScope)
+			lcp = function(pageScope)
 				return LightingPage(pageScope)
 			end,
-			Selection = function(pageScope)
+			bs = function(pageScope)
 				return SelectionPage(pageScope)
 			end,
 		},
 	})
+	--[[Properties = function(pageScope)
+		return PropertiesPage(pageScope)
+	end,]]
 
 	local root = scope:New "Frame" {
 		Name = "Root",

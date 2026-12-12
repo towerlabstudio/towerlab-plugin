@@ -13,13 +13,13 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local function HomePage(scope: Scope, props: {
 	OnNavigate: (page: string) -> (),
 })
-	local function moduleCard(layoutOrder: number, label: string, icon: string)
+	local function moduleCard(layoutOrder: number, label: string, nav: string?, icon: string)
 		return ModuleCard(scope, {
 			LayoutOrder = layoutOrder,
 			Label = label,
 			Icon = icon,
 			OnActivated = function()
-				props.OnNavigate(label)
+				props.OnNavigate(nav or label)
 			end,
 		})
 	end
@@ -30,20 +30,23 @@ local function HomePage(scope: Scope, props: {
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		[Children] = {
-			-- todo: experiment whether having the same LayoutOrder randomizes the order of cards or no (also check whether it depends on when you call the function, aka, the position in the script)
 			Layout.Grid(scope, { Count = 2, Gap = Theme.Spacing.LG, Cross = 80 }),
 			Layout.Pad(scope, { All = Theme.Spacing.LG }),
-			moduleCard(1, "Properties", Icons.List),
-			moduleCard(2, "Geometry", Icons.Cube),
-			moduleCard(3, "Lighting", Icons.Bulb),
-			moduleCard(4, "Utilities", Icons.Tool),
-			moduleCard(5, "Selection", Icons.Pointer),
-			moduleCard(5, "Color", Icons.ColorPicker),
-			moduleCard(6, "Package", Icons.ArrowBigUpLines),
-			moduleCard(7, "Convert", Icons.ArrowsDiff),
-			--moduleCard(8, "Managers", Icons.Notes),
+			moduleCard(1, "Lighting Preview", "lcp", Icons.LightingChangerPreview),
+			moduleCard(2, "Box Selector", "bs", Icons.BoxSelect),
 		},
 	}
 end
 
 return HomePage
+
+-- to do: experiment whether having the same LayoutOrder randomizes the order of cards or no (also check whether it depends on when you call the function, aka, the position in the script)
+--[[moduleCard(1, "Properties", Icons.List),
+moduleCard(2, "Geometry", Icons.Cube),
+moduleCard(3, "Lighting", Icons.Bulb),
+moduleCard(4, "Utilities", Icons.Tool),
+moduleCard(5, "Selection", Icons.Pointer),
+moduleCard(5, "Color", Icons.ColorPicker),
+moduleCard(6, "Package", Icons.ArrowBigUpLines),
+moduleCard(7, "Convert", Icons.ArrowsDiff),]]
+--moduleCard(8, "Managers", Icons.Notes),
