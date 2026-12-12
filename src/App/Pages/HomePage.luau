@@ -34,6 +34,7 @@ local function HomePage(scope: Scope, props: {
 			Layout.Pad(scope, { All = Theme.Spacing.LG }),
 			moduleCard(1, "Lighting Preview", "lcp", Icons.LightingChangerPreview),
 			moduleCard(2, "Box Selector", "bs", Icons.BoxSelect),
+			moduleCard(3, "Geometry Tools", "gt", Icons.GeometryTools),
 		},
 	}
 end
