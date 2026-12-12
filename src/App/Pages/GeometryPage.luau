@@ -116,7 +116,8 @@ local function GeometryPage(scope: Scope)
 				},
 			},
 
-            PropertyRow(scope, {
+            -- this advanced option will be moved to settings later
+            --[[PropertyRow(scope, {
 				LayoutOrder = 7,
 				Label = "Direction",
 				Control = Select(scope, {
@@ -126,7 +127,7 @@ local function GeometryPage(scope: Scope)
 						{ Value = "Horizontal", Label = "Horizontal" },
 					},
 				}),
-			}),
+			}),]]
 
             heading(8, "Distribute evenly between parts"),
 
