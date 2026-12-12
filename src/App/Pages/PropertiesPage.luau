@@ -121,7 +121,6 @@ local function PropertiesPage(scope: Scope)
 						Text = "Reset",
 						Variant = "Solid",
 						Color = "Surface",
-						Size = "LG",
 						OnClick = function()
 							print("Reset")
 						end,
