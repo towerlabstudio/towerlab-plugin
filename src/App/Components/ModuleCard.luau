@@ -28,16 +28,16 @@ local function ModuleCard(scope: Scope, props: {
 
 	local background = scope:Spring(scope:Computed(function(use)
 		if use(disabled) then
-			return Theme.Colors.Surface
+			return Theme.Colors.AccentBorder
 		end
 		local color = Theme.Colors.Surface
 		if use(selected) then
-			color = Theme.shade(color, Theme.ColorModifiers.Selected)
+			color = Theme.shade(color, Theme.ColorModifiers.Surface.Selected)
 		end
 		if use(pressed) then
-			color = Theme.shade(color, Theme.ColorModifiers.Pressed)
+			color = Theme.shade(color, Theme.ColorModifiers.Surface.Pressed)
 		elseif use(hovered) then
-			color = Theme.shade(color, Theme.ColorModifiers.SubtleHover)
+			color = Theme.shade(color, Theme.ColorModifiers.Surface.Hover)
 		end
 		return color
 	end), SPRING_SPEED, 1)

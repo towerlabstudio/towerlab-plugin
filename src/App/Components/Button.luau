@@ -65,9 +65,9 @@ local function paint(
 ): Paint
 	if isDisabled then
 		return {
-			Background = Theme.Colors.Surface,
+			Background = if tone == "Primary" then Theme.Colors.AccentBorder else Theme.Colors.Surface,
 			BackgroundTransparency = if variant == "Solid" then 0 else 1,
-			Text = Theme.Colors.Disabled,
+			Text = if tone == "Primary" then Theme.Colors.AccentText else Theme.Colors.Disabled,
 			Border = if variant == "Outline" and tone == "Primary"
 				then Theme.Colors.Disabled
 				else Theme.Colors.Border,
@@ -77,12 +77,12 @@ local function paint(
 	if variant == "Solid" and tone == "Primary" then
 		local background = Theme.Colors.Accent
 		if isSelected then
-			background = Theme.shade(background, Theme.ColorModifiers.Selected)
+			background = Theme.shade(background, Theme.ColorModifiers.Accent.Selected)
 		end
 		if isPressed then
-			background = Theme.shade(background, Theme.ColorModifiers.Pressed)
+			background = Theme.shade(background, Theme.ColorModifiers.Accent.Pressed)
 		elseif isHovered then
-			background = Theme.shade(background, Theme.ColorModifiers.Hover)
+			background = Theme.shade(background, Theme.ColorModifiers.Accent.Hover)
 		end
 		return {
 			Background = background,
@@ -94,10 +94,13 @@ local function paint(
 
 	if variant == "Solid" then
 		local background = Theme.Colors.Surface
+		if isSelected then
+			background = Theme.shade(background, Theme.ColorModifiers.Surface.Selected)
+		end
 		if isPressed then
-			background = Theme.Colors.Background
+			background = Theme.shade(background, Theme.ColorModifiers.Surface.Pressed)
 		elseif isHovered then
-			background = Theme.shade(background, Theme.ColorModifiers.SubtleHover)
+			background = Theme.shade(background, Theme.ColorModifiers.Surface.Hover)
 		end
 		return {
 			Background = background,
@@ -112,10 +115,11 @@ local function paint(
 	local text = if primary then Theme.Colors.Accent else Theme.Colors.Text
 	local border = if primary then Theme.Colors.AccentBorder else Theme.Colors.Border
 	local transparency = 1
+	local accentTransparency = Theme.Transparencies.Accent
 
 	if isSelected then
 		if primary then
-			transparency = 0.78
+			transparency = accentTransparency.Selected
 		elseif variant == "Outline" then
 			text = Theme.Colors.Accent
 			border = Theme.Colors.AccentBorder
@@ -127,14 +131,16 @@ local function paint(
 
 	if isPressed then
 		if primary then
-			transparency = 0.55
+			transparency = accentTransparency.Pressed
 		else
-			background = Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.SubtlePressed)
+			background = Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.Subtle.Pressed)
 			transparency = 0
 		end
 	elseif isHovered then
 		if primary then
-			transparency = if isSelected then 0.62 else 0.84
+			transparency = if isSelected
+				then accentTransparency.SelectedHover
+				else accentTransparency.Hover
 		else
 			transparency = 0
 		end

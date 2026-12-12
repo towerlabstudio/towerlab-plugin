@@ -94,7 +94,20 @@ local function PropertiesPage(scope: Scope)
 				Icon = Icons.Check,
 				Dir = "Col",
 				Variant = "Solid",
+				Color = "Surface",
+				Disabled = true,
+				OnClick = function()
+					print("Apply")
+				end,
+			}),
+			Button(scope, {
+				LayoutOrder = 5,
+				Text = "Apply",
+				Icon = Icons.Check,
+				Dir = "Col",
+				Variant = "Solid",
 				Color = "Primary",
+				Disabled = true,
 				OnClick = function()
 					print("Apply")
 				end,
