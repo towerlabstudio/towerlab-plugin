@@ -22,4 +22,5 @@ return {
 	FileExport = "rbxassetid://140266093217915",
 	Script = "rbxassetid://104558864317158",
 	Trash = "rbxassetid://132804365524386",
+	Select = "rbxassetid://99763088000778",
 }

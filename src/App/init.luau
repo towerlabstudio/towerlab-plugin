@@ -9,6 +9,8 @@ local HomePage = require(script.Pages.HomePage)
 local PropertiesPage = require(script.Pages.PropertiesPage)
 local LightingPage = require(script.Pages.LightingPage)
 local LightingPreview = require(script.Modules.Lighting.LightingPreview)
+local SelectionPage = require(script.Pages.SelectionPage)
+local BoxSelect = require(script.Modules.Selection.BoxSelect)
 
 local Children = Fusion.Children
 
@@ -25,6 +27,7 @@ export type AppHandle = {
 -- scopes still inside it.
 local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 	LightingPreview.start(host)
+	BoxSelect.start(host)
 
 	local scope = Fusion.scoped(Fusion)
 	local currentPage = scope:Value("Home")
@@ -62,6 +65,9 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 			end,
 			Lighting = function(pageScope)
 				return LightingPage(pageScope)
+			end,
+			Selection = function(pageScope)
+				return SelectionPage(pageScope)
 			end,
 		},
 	})
