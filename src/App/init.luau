@@ -7,6 +7,8 @@ local Navbar = require(script.Layout.Navbar)
 local PageRouter = require(script.PageRouter)
 local HomePage = require(script.Pages.HomePage)
 local PropertiesPage = require(script.Pages.PropertiesPage)
+local LightingPage = require(script.Pages.LightingPage)
+local LightingPreview = require(script.Modules.Lighting.LightingPreview)
 
 local Children = Fusion.Children
 
@@ -21,7 +23,9 @@ export type AppHandle = {
 -- becomes active, stays through its exit spring, and that scope is destroyed
 -- once the spring settles at zero. Unload cleans the root scope and any page
 -- scopes still inside it.
-local function mount(widget: DockWidgetPluginGui): AppHandle
+local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
+	LightingPreview.start(host)
+
 	local scope = Fusion.scoped(Fusion)
 	local currentPage = scope:Value("Home")
 	local navigatingBackward = scope:Value(false)
@@ -55,6 +59,9 @@ local function mount(widget: DockWidgetPluginGui): AppHandle
 			end,
 			Properties = function(pageScope)
 				return PropertiesPage(pageScope)
+			end,
+			Lighting = function(pageScope)
+				return LightingPage(pageScope)
 			end,
 		},
 	})

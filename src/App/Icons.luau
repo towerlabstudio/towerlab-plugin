@@ -17,4 +17,9 @@ return {
 	Check = "rbxassetid://129170135048823",
 	X = "rbxassetid://119058583962559",
 	ChevronUp = "rbxassetid://106351068620222",
+	Eye = "rbxassetid://81182929477807",
+	History = "rbxassetid://106324098358993",
+	FileExport = "rbxassetid://140266093217915",
+	Script = "rbxassetid://104558864317158",
+	Trash = "rbxassetid://132804365524386",
 }

@@ -22,7 +22,7 @@ widget:GetPropertyChangedSignal("Enabled"):Connect(function()
 	toggleButton:SetActive(widget.Enabled)
 end)
 
-local app = App.mount(widget)
+local app = App.mount(widget, plugin)
 
 -- debug mode stuff
 local function exportGui(root: Instance)
