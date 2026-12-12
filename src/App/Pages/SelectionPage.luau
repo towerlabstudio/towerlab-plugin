@@ -93,57 +93,9 @@ local function SelectionPage(scope: Scope)
 				return if use(canUse) then "Selection can be used as a box" else "Select a part, model, or folder"
 			end)),
 
-			heading(3, "Box"),
-			PropertyRow(scope, {
-				LayoutOrder = 4,
-				Label = "Mode",
-				Control = Select(scope, {
-					Value = peek(boxMode),
-					Options = {
-						{ Value = "BoundingBox", Label = "Bounding box" },
-						{ Value = "SelectionBox", Label = "Selection box" },
-					},
-					OnChange = function(value)
-						if value ~= "BoundingBox" and value ~= "SelectionBox" then
-							return
-						end
-						local mode = value :: BoxSelect.BoxMode
-						boxMode:set(mode)
-						show(BoxSelect.setBoxMode(mode))
-					end,
-				}),
-			}),
-			hint(5, scope:Computed(function(use)
-				return MODE_HINT[use(boxMode)]
-			end)),
-
-			PropertyRow(scope, {
-				LayoutOrder = 6,
-				Label = "Inside",
-				Control = Select(scope, {
-					Value = peek(insideMode),
-					Options = {
-						{ Value = "Majority", Label = "Majority" },
-						{ Value = "FullyInside", Label = "Fully inside" },
-						{ Value = "Touching", Label = "Touching" },
-					},
-					OnChange = function(value)
-						if value ~= "Majority" and value ~= "FullyInside" and value ~= "Touching" then
-							return
-						end
-						local mode = value :: BoxSelect.InsideMode
-						insideMode:set(mode)
-						show(BoxSelect.setInsideMode(mode))
-					end,
-				}),
-			}),
-			hint(7, scope:Computed(function(use)
-				return INSIDE_HINT[use(insideMode)]
-			end)),
-
 			scope:New "Frame" {
 				Name = "Actions",
-				LayoutOrder = 8,
+				LayoutOrder = 3,
 				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -163,6 +115,54 @@ local function SelectionPage(scope: Scope)
 				},
 			},
 
+			heading(4, "Box"),
+			PropertyRow(scope, {
+				LayoutOrder = 5,
+				Label = "Mode",
+				Control = Select(scope, {
+					Value = peek(boxMode),
+					Options = {
+						{ Value = "BoundingBox", Label = "Bounding box" },
+						{ Value = "SelectionBox", Label = "Selection box" },
+					},
+					OnChange = function(value)
+						if value ~= "BoundingBox" and value ~= "SelectionBox" then
+							return
+						end
+						local mode = value :: BoxSelect.BoxMode
+						boxMode:set(mode)
+						show(BoxSelect.setBoxMode(mode))
+					end,
+				}),
+			}),
+			hint(6, scope:Computed(function(use)
+				return MODE_HINT[use(boxMode)]
+			end)),
+
+			PropertyRow(scope, {
+				LayoutOrder = 7,
+				Label = "Inside",
+				Control = Select(scope, {
+					Value = peek(insideMode),
+					Options = {
+						{ Value = "Majority", Label = "Majority" },
+						{ Value = "FullyInside", Label = "Fully inside" },
+						{ Value = "Touching", Label = "Touching" },
+					},
+					OnChange = function(value)
+						if value ~= "Majority" and value ~= "FullyInside" and value ~= "Touching" then
+							return
+						end
+						local mode = value :: BoxSelect.InsideMode
+						insideMode:set(mode)
+						show(BoxSelect.setInsideMode(mode))
+					end,
+				}),
+			}),
+			hint(8, scope:Computed(function(use)
+				return INSIDE_HINT[use(insideMode)]
+			end)),
+
 			scope:New "TextLabel" {
 				Name = "Notice",
 				LayoutOrder = 9,
@@ -179,7 +179,7 @@ local function SelectionPage(scope: Scope)
 					return if use(noticeWarn) then Theme.Colors.Text else Theme.Colors.Muted
 				end),
 				Visible = scope:Computed(function(use)
-					return use(notice) ~= ""
+					return use(notice) ~= "" and use(noticeWarn)
 				end),
 			},
 		},

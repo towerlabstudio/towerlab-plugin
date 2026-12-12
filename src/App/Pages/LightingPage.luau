@@ -142,7 +142,7 @@ local function LightingPage(scope: Scope)
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
 			hint(1, "Preview, undo, and export lighting changers without playtesting."),
-			hint(2, scope:Computed(function(use)
+			--[[hint(2, scope:Computed(function(use)
 				local parts = {}
 				if use(canPreview) then
 					table.insert(parts, "Selection can be previewed")
@@ -153,9 +153,9 @@ local function LightingPage(scope: Scope)
 					table.insert(parts, "Backup saved")
 				end
 				return table.concat(parts, "  ·  ")
-			end)),
+			end)),]]
 
-			heading(3, "Preview"),
+			heading(3, "Select a lighting changer"),
 			scope:New "Frame" {
 				Name = "PreviewActions",
 				LayoutOrder = 4,
@@ -194,35 +194,10 @@ local function LightingPage(scope: Scope)
 				},
 			},
 
-			heading(5, "Apply"),
-			PropertyRow(scope, {
-				LayoutOrder = 6,
-				Label = "Mode",
-				Control = Select(scope, {
-					Value = peek(applyMode),
-					Options = {
-						{ Value = "Replace", Label = "Replace" },
-						{ Value = "Stack", Label = "Stack" },
-					},
-					OnChange = function(value)
-						if value ~= "Replace" and value ~= "Stack" then
-							return
-						end
-						local mode = value :: LightingPreview.ApplyMode
-						applyMode:set(mode)
-						disarmDelete()
-						show(LightingPreview.setApplyMode(mode))
-					end,
-				}),
-			}),
-			hint(7, scope:Computed(function(use)
-				return MODE_HINT[use(applyMode)] or MODE_HINT.Replace
-			end)),
-
-			heading(8, "Export"),
+			heading(5, "Export"),
 			scope:New "Frame" {
 				Name = "ExportActions",
-				LayoutOrder = 9,
+				LayoutOrder = 6,
 				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -251,9 +226,34 @@ local function LightingPage(scope: Scope)
 					})),
 				},
 			},
-			hint(10, "Writes the current lighting into Workspace and selects it. v6 is one script. v5.5 is one script per effect."),
+			hint(7, "Writes the current lighting into Workspace and selects it. v6 is one script. v5.5 is one script per effect."),
 
-			heading(11, "Backup"),
+			heading(8, "Settings"),
+			PropertyRow(scope, {
+				LayoutOrder = 9,
+				Label = "Apply Mode",
+				Control = Select(scope, {
+					Value = peek(applyMode),
+					Options = {
+						{ Value = "Replace", Label = "Replace" },
+						{ Value = "Stack", Label = "Stack" },
+					},
+					OnChange = function(value)
+						if value ~= "Replace" and value ~= "Stack" then
+							return
+						end
+						local mode = value :: LightingPreview.ApplyMode
+						applyMode:set(mode)
+						disarmDelete()
+						--show(LightingPreview.setApplyMode(mode))
+					end,
+				}),
+			}),
+			hint(10, scope:Computed(function(use)
+				return MODE_HINT[use(applyMode)] or MODE_HINT.Replace
+			end)),
+
+			--heading(11, "Backup"),
 			Button(scope, {
 				LayoutOrder = 12,
 				Text = "Delete backup",
@@ -282,9 +282,10 @@ local function LightingPage(scope: Scope)
 					return if use(noticeWarn) then Theme.Colors.Text else Theme.Colors.Muted
 				end),
 				Visible = scope:Computed(function(use)
-					return use(notice) ~= ""
+					return use(notice) ~= "" and use(noticeWarn)
 				end),
 			},
+			hint(14, "DANGER: Wipe the current backup if something went wrong, or you wanna clear the current Undo state."),
 		},
 	}
 end
