@@ -225,15 +225,22 @@ local function Button(scope: Scope, props: {
 		Style.Corner(scope),
 		Layout.List(scope, {
 			Dir = dir,
-			Gap = if hasIcon and hasText then spec.Gap else 0,
+			Gap = if hasIcon and hasText
+				then (if column then Theme.Spacing.Compact else spec.Gap)
+				else 0,
 			HAlign = "Center",
-			VAlign = "Center",
+			-- Center in a fixed or filled box. A hugging column sizes to its
+			-- contents, so top alignment keeps the padding even.
+			VAlign = if column and not props.Fill then "Top" else "Center",
 		}),
 	}
 
 	if not iconOnly then
-		local pad = if column then { All = spec.PadX } else { X = spec.PadX }
-		table.insert(children, Layout.Pad(scope, pad))
+		if column then
+			table.insert(children, Layout.Pad(scope, { All = Theme.Spacing.Compact }))
+		else
+			table.insert(children, Layout.Pad(scope, { X = spec.PadX }))
+		end
 	end
 	if showBorder then
 		table.insert(children, Style.Stroke(scope, {
@@ -258,8 +265,8 @@ local function Button(scope: Scope, props: {
 			LayoutOrder = 2,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
-			Size = UDim2.fromScale(0, 1),
-			AutomaticSize = Enum.AutomaticSize.X,
+			Size = if column then UDim2.fromOffset(0, 0) else UDim2.fromScale(0, 1),
+			AutomaticSize = if column then Enum.AutomaticSize.XY else Enum.AutomaticSize.X,
 			Font = Theme.Typography.Font,
 			Text = props.Text or "",
 			TextSize = spec.Text,
