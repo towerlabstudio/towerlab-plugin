@@ -10,6 +10,7 @@ local NumberInput = require(script.Parent.Parent.Components.NumberInput)
 local Checkbox = require(script.Parent.Parent.Components.Checkbox)
 local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
+local Spacer = require(script.Parent.Parent.Components.Spacer)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -86,6 +87,17 @@ local function PropertiesPage(scope: Scope)
 					end,
 				}),
 			}),
+			Button(scope, {
+				LayoutOrder = 5,
+				Text = "Apply",
+				Icon = Icons.Check,
+				Dir = "Col",
+				Variant = "Solid",
+				Color = "Primary",
+				OnClick = function()
+					print("Apply")
+				end,
+			}),
 			scope:New "Frame" {
 				Name = "Actions",
 				LayoutOrder = 6,
@@ -125,13 +137,9 @@ local function PropertiesPage(scope: Scope)
 							print("Reset")
 						end,
 					}),
-					scope:New "Frame" {
-						Name = "Spacer",
+					Spacer(scope, {
 						LayoutOrder = 4,
-						Size = UDim2.fromScale(0, 1),
-						BackgroundTransparency = 1,
-						[Children] = Layout.Flex(scope, { Mode = "Fill" }),
-					},
+					}),
 					Button(scope, {
 						LayoutOrder = 5,
 						Text = "Apply",

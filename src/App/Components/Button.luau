@@ -103,14 +103,14 @@ local function paint(
 			Background = background,
 			BackgroundTransparency = 0,
 			Text = Theme.Colors.Text,
-			Border = if isSelected then Theme.Colors.Accent else Theme.Colors.Border,
+			Border = if isSelected then Theme.Colors.AccentBorder else Theme.Colors.Border,
 		}
 	end
 
 	local primary = tone == "Primary"
 	local background = if primary then Theme.Colors.Accent else Theme.Colors.Surface
 	local text = if primary then Theme.Colors.Accent else Theme.Colors.Text
-	local border = if primary then Theme.Colors.Accent else Theme.Colors.Border
+	local border = if primary then Theme.Colors.AccentBorder else Theme.Colors.Border
 	local transparency = 1
 
 	if isSelected then
@@ -165,6 +165,8 @@ local function Button(scope: Scope, props: {
 	local tone = props.Color or "Primary"
 	local sizeName = props.Size or "MD"
 	local dir = props.Dir or "Row"
+	local column = dir == "Col"
+	assert(dir == "Row" or dir == "Col", `Unknown direction: {dir}`)
 	assert(
 		variant == "Solid" or variant == "Outline" or variant == "Ghost",
 		`Unknown variant: {variant}`
@@ -211,6 +213,9 @@ local function Button(scope: Scope, props: {
 		size = UDim2.fromOffset(spec.Height, spec.Height)
 	elseif props.Fill then
 		size = UDim2.fromScale(1, 1)
+	elseif column then
+		size = UDim2.fromOffset(0, 0)
+		automatic = Enum.AutomaticSize.XY
 	else
 		size = UDim2.fromOffset(0, spec.Height)
 		automatic = Enum.AutomaticSize.X
@@ -227,7 +232,8 @@ local function Button(scope: Scope, props: {
 	}
 
 	if not iconOnly then
-		table.insert(children, Layout.Pad(scope, { X = spec.PadX }))
+		local pad = if column then { All = spec.PadX } else { X = spec.PadX }
+		table.insert(children, Layout.Pad(scope, pad))
 	end
 	if showBorder then
 		table.insert(children, Style.Stroke(scope, {

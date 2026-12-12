@@ -326,7 +326,7 @@ local function Select(scope: Scope, props: {
 			Style.Corner(scope),
 			Style.Stroke(scope, {
 				Color = scope:Computed(function(use)
-					return if use(open) then Theme.Colors.Accent else Theme.Colors.Border
+					return if use(open) then Theme.Colors.AccentBorder else Theme.Colors.Border
 				end),
 				Thickness = Theme.Dimensions.Stroke,
 			}),
