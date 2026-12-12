@@ -118,7 +118,7 @@ local function paint(
 			transparency = 0.78
 		elseif variant == "Outline" then
 			text = Theme.Colors.Accent
-			border = Theme.Colors.Accent
+			border = Theme.Colors.AccentBorder
 		else
 			text = Theme.Colors.Accent
 			transparency = 0
@@ -156,6 +156,7 @@ local function Button(scope: Scope, props: {
 	Size: string?,
 	Fill: boolean?,
 	LayoutOrder: number?,
+	Dir: string?,
 	Disabled: Fusion.UsedAs<boolean>?,
 	Selected: Fusion.UsedAs<boolean>?,
 	OnClick: (() -> ())?,
@@ -163,6 +164,7 @@ local function Button(scope: Scope, props: {
 	local variant = props.Variant or "Solid"
 	local tone = props.Color or "Primary"
 	local sizeName = props.Size or "MD"
+	local dir = props.Dir or "Row"
 	assert(
 		variant == "Solid" or variant == "Outline" or variant == "Ghost",
 		`Unknown variant: {variant}`
@@ -217,7 +219,7 @@ local function Button(scope: Scope, props: {
 	local children: { Instance } = {
 		Style.Corner(scope),
 		Layout.List(scope, {
-			Dir = "Row",
+			Dir = dir,
 			Gap = if hasIcon and hasText then spec.Gap else 0,
 			HAlign = "Center",
 			VAlign = "Center",

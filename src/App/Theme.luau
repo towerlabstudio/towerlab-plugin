@@ -26,6 +26,7 @@ local Theme = {
 	-- Border: border of card, butto, input
 	-- Accent: primary button bg
 	-- AccentText: primary button text
+	-- AccentBorder: primary button border
 	Colors = {
 		Background = Color3.fromRGB(25, 26, 31),
 		Text = Color3.fromRGB(240, 241, 245),
@@ -35,6 +36,7 @@ local Theme = {
 		Border = Color3.fromRGB(40, 41, 49),
 		Accent = Color3.fromRGB(45, 212, 191),
 		AccentText = Color3.fromRGB(15, 25, 25),
+		AccentBorder = Color3.fromRGB(22, 107, 96)
 	},
 
 	-- Positive lightens toward white, negative darkens toward black.
@@ -42,7 +44,7 @@ local Theme = {
 		Selected = 0.16,
 		Pressed = -0.12,
 		Hover = 0.12,
-		SubtleHover = 0.1,
+		SubtleHover = 0.05,
 		SubtlePressed = 0.08,
 	},
 
