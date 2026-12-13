@@ -30,5 +30,6 @@ return {
 	BoxModel2 = "rbxassetid://108124536123379",
 	LayersDifference = "rbxassetid://133871658082955",
 	BoxMargin = "rbxassetid://103499651674077",
-	LayoutDistributeVertical = "rbxassetid://71753833165289"
+	LayoutDistributeVertical = "rbxassetid://71753833165289",
+	BoxModel = "rbxassetid://79640781393668"
 }

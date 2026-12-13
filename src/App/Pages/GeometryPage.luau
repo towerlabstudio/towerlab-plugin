@@ -67,6 +67,23 @@ local function GeometryPage(scope: Scope)
 			TextXAlignment = Enum.TextXAlignment.Left,
 		}
 	end
+	
+	local function hint(order: number, text: Fusion.UsedAs<string>)
+		return scope:New "TextLabel" {
+			Name = "Hint",
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			Font = Theme.Typography.Font,
+			Text = text,
+			TextSize = Theme.Typography.SizeMD,
+			TextColor3 = Theme.Colors.Muted,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+		}
+	end
 
 	local function slot(order: number, button: Instance)
 		return scope:New "Frame" {
@@ -90,12 +107,107 @@ local function GeometryPage(scope: Scope)
 			Layout.List(scope, { Gap = Theme.Spacing.SM }),
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
-			heading(1, "Hollow / Create Room"),
+			heading(5, "Cut into part"),
+
+			scope:New "Frame" {
+				Name = "CutActions",
+				LayoutOrder = 6,
+				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
+				BackgroundTransparency = 1,
+				[Children] = {
+					Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.SM, VAlign = "Center" }),
+					slot(1, Button(scope, {
+						Text = "Cut",
+						Icon = Icons.LayersDifference,
+						Variant = "Solid",
+						Color = "Primary",
+						Fill = true,
+						Disabled = scope:Computed(function(use)
+							return not use(canCut)
+						end),
+						OnClick = function()
+							GeometryTools.cut()
+							refresh()
+						end,
+					})),
+					slot(2, Button(scope, {
+						Text = "Negate",
+						Icon = Icons.BoxMargin,
+						Variant = "Solid",
+						Color = "Surface",
+						Fill = true,
+						Disabled = scope:Computed(function(use)
+							return not use(canNegate)
+						end),
+						OnClick = function()
+							GeometryTools.negate()
+							refresh()
+						end,
+					})),
+				},
+			},
+
+			hint(1, "Select a part as your mask, press Negate. Then place it inside a wall or frame, and press Cut. You can use multiple masks or select multiple parts."),
+
+			heading(1, "Create frame around part"),
+
+			Button(scope, {
+				LayoutOrder = 2,
+				Text = "Frame",
+				Icon = Icons.BoxModel2,
+				Variant = "Solid",
+				Color = "Primary",
+				Disabled = scope:Computed(function(use)
+					return not use(canHollow)
+				end),
+				OnClick = function()
+					GeometryTools.hollow()
+					refresh()
+				end,
+			}),
+
+			PropertyRow(scope, {
+				LayoutOrder = 4,
+				Label = "Direction",
+				Control = Select(scope, {
+					Value = "Y",
+					Options = {
+						{ Value = "Y", Label = "Up" },
+						{ Value = "X", Label = "Side" },
+						{ Value = "Z", Label = "Back" },
+						{ Value = "Box", Label = "Box" },
+					},
+				}),
+			}),
+
+			hint(1, "Creates a floor frame around the selected part. Direction decides where the two holes will be."),
+
+			-- Direction (vertical / horizontal) moves to settings later.
+			heading(8, "Distribute evenly between parts"),
+
+			Button(scope, {
+				LayoutOrder = 9,
+				Text = "Distribute",
+				Icon = Icons.LayoutDistributeVertical,
+				Variant = "Solid",
+				Color = "Primary",
+				Disabled = scope:Computed(function(use)
+					return not use(canDistribute)
+				end),
+				OnClick = function()
+					GeometryTools.distribute()
+					refresh()
+				end,
+			}),
+
+			hint(1, "Select multiple parts, and it evenly distributes the parts placed in between the two farthest parts."),
+
+			heading(1, "Hollow / Create room"),
 
 			Button(scope, {
 				LayoutOrder = 2,
 				Text = "Make Hollow",
-				Icon = Icons.BoxModel2,
+				Icon = Icons.BoxModel,
 				Variant = "Solid",
 				Color = "Primary",
 				Disabled = scope:Computed(function(use)
@@ -141,63 +253,7 @@ local function GeometryPage(scope: Scope)
 				}),
 			}),
 
-			heading(5, "Cut into part"),
-
-			scope:New "Frame" {
-				Name = "CutActions",
-				LayoutOrder = 6,
-				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
-				BackgroundTransparency = 1,
-				[Children] = {
-					Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.SM, VAlign = "Center" }),
-					slot(1, Button(scope, {
-						Text = "Cut",
-						Icon = Icons.LayersDifference,
-						Variant = "Solid",
-						Color = "Primary",
-						Fill = true,
-						Disabled = scope:Computed(function(use)
-							return not use(canCut)
-						end),
-						OnClick = function()
-							GeometryTools.cut()
-							refresh()
-						end,
-					})),
-					slot(2, Button(scope, {
-						Text = "Negate",
-						Icon = Icons.BoxMargin,
-						Variant = "Solid",
-						Color = "Surface",
-						Fill = true,
-						Disabled = scope:Computed(function(use)
-							return not use(canNegate)
-						end),
-						OnClick = function()
-							GeometryTools.negate()
-							refresh()
-						end,
-					})),
-				},
-			},
-
-			-- Direction (vertical / horizontal) moves to settings later.
-			heading(8, "Distribute evenly between parts"),
-
-			Button(scope, {
-				LayoutOrder = 9,
-				Text = "Distribute",
-				Icon = Icons.LayoutDistributeVertical,
-				Variant = "Solid",
-				Color = "Primary",
-				Disabled = scope:Computed(function(use)
-					return not use(canDistribute)
-				end),
-				OnClick = function()
-					GeometryTools.distribute()
-					refresh()
-				end,
-			}),
+			hint(1, "Select a part, set thickness/location, and it turns it into an enclosed box."),
 
 			heading(10, "Set Model Origin"),
 
@@ -236,6 +292,8 @@ local function GeometryPage(scope: Scope)
 					})),
 				},
 			},
+
+			hint(1, "Recenter origin sets the model's origin to the center of parts, and parts to origin moves the center of parts to the model's origin."),
 		},
 	}
 end
