@@ -1,7 +1,8 @@
 --!strict
 -- Preview, undo, and export for lighting changers.
--- The baseline stays on Lighting as LCP_Baseline so a backup from the old
--- plugin can still be restored. Apply mode is a TowerLab plugin setting.
+-- The revert snapshot is the LightingBaseline StringValue in
+-- ServerStorage._TowerLab.Backups. An older LCP_Baseline attribute on
+-- Lighting is copied there once. Apply mode is a TowerLab plugin setting.
 local Selection = game:GetService("Selection")
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ScriptEditorService = game:GetService("ScriptEditorService")
@@ -9,12 +10,14 @@ local HttpService = game:GetService("HttpService")
 local Lighting = game:GetService("Lighting")
 
 local LightingSerializer = require(script.Parent.LightingSerializer)
+local PlaceStore = require(script.Parent.Parent.PlaceStore)
 
 local LightingPreview = {}
 
 local APPLY_MODE = "Replace"
 local APPLY_MODE_KEY = "TowerLab_LightingApplyMode"
-local BASELINE_ATTR = "LCP_Baseline"
+local LEGACY_BASELINE_ATTR = "LCP_Baseline"
+local BASELINE_NAME = "LightingBaseline"
 local BASELINE_VERSION = 1
 
 local EFFECT_ORDER = {
@@ -59,11 +62,42 @@ local function isValidBaseline(data: any): boolean
 	return true
 end
 
+local function finishRecording(recordingId: string?, ok: boolean)
+	if recordingId ~= nil and recordingId ~= "" then
+		ChangeHistoryService:FinishRecording(
+			recordingId,
+			if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
+		)
+	end
+end
+
+local function findBaseline(): StringValue?
+	local backups = PlaceStore.backups()
+	for _, child in ipairs(backups:GetChildren()) do
+		if child.Name == BASELINE_NAME and child:IsA("StringValue") then
+			return child
+		end
+	end
+	return nil
+end
+
+local function baselineValue(): StringValue
+	local found = findBaseline()
+	if found ~= nil then
+		return found
+	end
+	local created = Instance.new("StringValue")
+	created.Name = BASELINE_NAME
+	created.Parent = PlaceStore.backups()
+	return created
+end
+
 local function readBaseline(): any?
-	local raw = Lighting:GetAttribute(BASELINE_ATTR)
-	if typeof(raw) ~= "string" then
+	local value = findBaseline()
+	if value == nil or value.Value == "" then
 		return nil
 	end
+	local raw = value.Value
 
 	local ok, data = pcall(function()
 		return HttpService:JSONDecode(raw)
@@ -72,29 +106,71 @@ local function readBaseline(): any?
 		return data.snapshot
 	end
 
-	-- Unreadable or from another format: discard so Preview can rebuild it
-	Lighting:SetAttribute(BASELINE_ATTR, nil)
+	-- Unreadable or from another format: discard so Preview can rebuild it.
+	local recordingId = ChangeHistoryService:TryBeginRecording("DeleteLightingBackup", "Delete lighting backup")
+	local function discard()
+		value.Value = ""
+	end
+	if recordingId == nil or recordingId == "" then
+		discard()
+		return nil
+	end
+	local discarded, discardErr = pcall(discard)
+	finishRecording(recordingId, discarded)
+	if not discarded then
+		warn("TowerLab: discarding the lighting backup failed - " .. tostring(discardErr))
+	end
 	return nil
 end
 
 local function writeBaseline(snapshot: any)
-	local encoded = HttpService:JSONEncode({
+	baselineValue().Value = HttpService:JSONEncode({
 		version = BASELINE_VERSION,
 		snapshot = snapshot,
 	})
-	Lighting:SetAttribute(BASELINE_ATTR, encoded)
 end
 
 local function clearBaseline()
-	Lighting:SetAttribute(BASELINE_ATTR, nil)
+	local value = baselineValue()
+	if value.Value ~= "" then
+		value.Value = ""
+	end
 end
 
-local function finishRecording(recordingId: string?, ok: boolean)
-	if recordingId then
-		ChangeHistoryService:FinishRecording(
-			recordingId,
-			if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
-		)
+local function adoptLegacyBaseline()
+	local legacy = Lighting:GetAttribute(LEGACY_BASELINE_ATTR)
+	if legacy == nil then
+		return
+	end
+	local current = findBaseline()
+	local legacyText = if typeof(legacy) == "string" then legacy else ""
+	local needsCopy = legacyText ~= "" and (current == nil or current.Value == "")
+	local needsClear = legacy ~= nil
+	if not needsCopy and not needsClear then
+		return
+	end
+
+	local recordingId = ChangeHistoryService:TryBeginRecording("LightingBaseline", "Lighting backup")
+	local function apply()
+		if legacyText ~= "" then
+			local value = baselineValue()
+			if value.Value == "" then
+				value.Value = legacyText
+			end
+		end
+		if Lighting:GetAttribute(LEGACY_BASELINE_ATTR) ~= nil then
+			Lighting:SetAttribute(LEGACY_BASELINE_ATTR, nil)
+		end
+	end
+	if recordingId == nil or recordingId == "" then
+		apply()
+		warn("TowerLab: moving the lighting backup was not recorded")
+		return
+	end
+	local ok, err = pcall(apply)
+	finishRecording(recordingId, ok)
+	if not ok then
+		warn("TowerLab: moving the lighting backup failed - " .. tostring(err))
 	end
 end
 
@@ -110,7 +186,9 @@ function LightingPreview.start(host: Plugin)
 		applyMode = saved
 	end
 
-	if Lighting:GetAttribute(BASELINE_ATTR) ~= nil then
+	adoptLegacyBaseline()
+
+	if LightingPreview.hasBackup() then
 		print("TowerLab: A lighting preview in this place was never undone. Open Lighting and undo to restore the original.")
 	end
 end
@@ -131,7 +209,29 @@ function LightingPreview.setApplyMode(mode: ApplyMode): Result
 end
 
 function LightingPreview.hasBackup(): boolean
-	return Lighting:GetAttribute(BASELINE_ATTR) ~= nil
+	local value = findBaseline()
+	return value ~= nil and value.Value ~= ""
+end
+
+function LightingPreview.watchBackup(callback: () -> ()): { RBXScriptConnection }
+	local backups = PlaceStore.backups()
+	local connections: { RBXScriptConnection } = {}
+	local function bind(value: StringValue)
+		table.insert(connections, value.Changed:Connect(function()
+			callback()
+		end))
+	end
+	local current = findBaseline()
+	if current ~= nil then
+		bind(current)
+	end
+	table.insert(connections, backups.ChildAdded:Connect(function(child)
+		if child.Name == BASELINE_NAME and child:IsA("StringValue") then
+			bind(child)
+			callback()
+		end
+	end))
+	return connections
 end
 
 -- Shallow check only: runs on every selection change, so no require or descendant scans
@@ -177,16 +277,19 @@ function LightingPreview.preview(): Result
 		return { ok = false, message = message }
 	end
 
-	-- Only capture a baseline once we know at least one changer is valid
+	-- Only capture a baseline once we know at least one changer is valid.
+	-- The write stays inside the recording with the lighting edit.
 	local existing = readBaseline()
 	local baseline = existing
 	if not baseline then
 		baseline = LightingSerializer.captureLightingSnapshot()
-		writeBaseline(baseline)
 	end
 
 	local recordingId = ChangeHistoryService:TryBeginRecording("PreviewLighting", "Preview Lighting Changer")
 	local ok, err = pcall(function()
+		if existing == nil then
+			writeBaseline(baseline)
+		end
 		-- Replace mode: start from the original lighting so only the selection shows.
 		-- If the baseline was just captured, the current state already is the original.
 		if applyMode == "Replace" and existing ~= nil then
@@ -217,12 +320,19 @@ function LightingPreview.undo(): Result
 	end
 
 	local recordingId = ChangeHistoryService:TryBeginRecording("UndoLighting", "Undo Lighting Preview")
-	local ok, err = pcall(LightingSerializer.restoreLightingSnapshot, baseline)
+	local ok, err = pcall(function()
+		LightingSerializer.restoreLightingSnapshot(baseline)
+		clearBaseline()
+	end)
 	finishRecording(recordingId, ok)
-
-	-- The backup is consumed either way. A failed restore would leave it unusable anyway.
-	clearBaseline()
 	if not ok then
+		-- Cancel put the backup back. A failed restore is still thrown away.
+		local clearId = ChangeHistoryService:TryBeginRecording("DeleteLightingBackup", "Delete lighting backup")
+		local cleared, clearErr = pcall(clearBaseline)
+		finishRecording(clearId, cleared)
+		if not cleared then
+			err = clearErr
+		end
 		local message = "Error restoring backup, backup discarded - " .. tostring(err)
 		warn("TowerLab: " .. message)
 		return { ok = false, message = message }
@@ -395,11 +505,20 @@ function LightingPreview.export(format: string): Result
 end
 
 function LightingPreview.deleteBackup(): Result
-	clearBaseline()
+	if not LightingPreview.hasBackup() then
+		return { ok = true, message = "No backup to delete" }
+	end
+	local recordingId = ChangeHistoryService:TryBeginRecording("DeleteLightingBackup", "Delete lighting backup")
+	local ok, err = pcall(clearBaseline)
+	finishRecording(recordingId, ok)
+	if not ok then
+		local message = "Error deleting backup - " .. tostring(err)
+		warn("TowerLab: " .. message)
+		return { ok = false, message = message }
+	end
 	local message = "Backup deleted"
 	print("TowerLab: " .. message)
 	return { ok = true, message = message }
 end
 
-LightingPreview.BASELINE_ATTR = BASELINE_ATTR
 return LightingPreview

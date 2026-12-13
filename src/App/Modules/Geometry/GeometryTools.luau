@@ -6,6 +6,8 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local Selection = game:GetService("Selection")
 
+local PlaceStore = require(script.Parent.Parent.PlaceStore)
+
 local GeometryTools = {}
 
 local MIN_SIZE = 0.001
@@ -231,13 +233,10 @@ local function replaceWithPieces(source: BasePart, pieces: { Piece }, extras: { 
 		end
 	end
 
-	if source.Parent ~= nil then
-		source:Destroy()
-	end
+	-- Park instead of Destroy. A reparent records reliably; a destroy often does not.
+	PlaceStore.park(source)
 	for _, extra in ipairs(removeAfter) do
-		if extra.Parent ~= nil then
-			extra:Destroy()
-		end
+		PlaceStore.park(extra)
 	end
 	return created
 end

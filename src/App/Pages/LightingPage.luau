@@ -10,7 +10,6 @@ local Button = require(script.Parent.Parent.Components.Button)
 local LightingPreview = require(script.Parent.Parent.Modules.Lighting.LightingPreview)
 
 local Selection = game:GetService("Selection")
-local Lighting = game:GetService("Lighting")
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -58,7 +57,7 @@ local function LightingPage(scope: Scope)
 		confirmToken += 1
 	end)
 	table.insert(scope, Selection.SelectionChanged:Connect(refresh))
-	table.insert(scope, Lighting:GetAttributeChangedSignal(LightingPreview.BASELINE_ATTR):Connect(refresh))
+	table.insert(scope, LightingPreview.watchBackup(refresh))
 
 	local function heading(order: number, text: string)
 		return scope:New "TextLabel" {

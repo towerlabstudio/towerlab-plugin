@@ -13,6 +13,7 @@ local SelectionPage = require(script.Pages.SelectionPage)
 local BoxSelect = require(script.Modules.Selection.BoxSelect)
 local GeometryPage = require(script.Pages.GeometryPage)
 local GeometryTools = require(script.Modules.Geometry.GeometryTools)
+local PlaceStore = require(script.Modules.PlaceStore)
 
 local Children = Fusion.Children
 
@@ -28,6 +29,7 @@ export type AppHandle = {
 -- once the spring settles at zero. Unload cleans the root scope and any page
 -- scopes still inside it.
 local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
+	PlaceStore.start()
 	LightingPreview.start(host)
 	BoxSelect.start(host)
 	GeometryTools.start(host)
