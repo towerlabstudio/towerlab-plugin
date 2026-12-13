@@ -107,11 +107,11 @@ local function GeometryPage(scope: Scope)
 			Layout.List(scope, { Gap = Theme.Spacing.SM }),
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
-			heading(5, "Cut into part"),
+			heading(1, "Cut into part"),
 
 			scope:New "Frame" {
 				Name = "CutActions",
-				LayoutOrder = 6,
+				LayoutOrder = 2,
 				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -147,12 +147,12 @@ local function GeometryPage(scope: Scope)
 				},
 			},
 
-			hint(1, "Select a part as your mask, press Negate. Then place it inside a wall or frame, and press Cut. You can use multiple masks or select multiple parts."),
+			hint(3, "Select a part as your mask, press Negate. Then place it inside a wall or frame, and press Cut. You can use multiple masks or select multiple parts."),
 
-			heading(1, "Create frame around part"),
+			heading(4, "Create frame around part"),
 
 			Button(scope, {
-				LayoutOrder = 2,
+				LayoutOrder = 5,
 				Text = "Frame",
 				Icon = Icons.BoxModel2,
 				Variant = "Solid",
@@ -167,7 +167,7 @@ local function GeometryPage(scope: Scope)
 			}),
 
 			PropertyRow(scope, {
-				LayoutOrder = 4,
+				LayoutOrder = 6,
 				Label = "Direction",
 				Control = Select(scope, {
 					Value = "Y",
@@ -180,7 +180,7 @@ local function GeometryPage(scope: Scope)
 				}),
 			}),
 
-			hint(1, "Creates a floor frame around the selected part. Direction decides where the two holes will be."),
+			hint(7, "Creates a floor frame around the selected part. Direction decides where the two holes will be."),
 
 			-- Direction (vertical / horizontal) moves to settings later.
 			heading(8, "Distribute evenly between parts"),
@@ -200,12 +200,12 @@ local function GeometryPage(scope: Scope)
 				end,
 			}),
 
-			hint(1, "Select multiple parts, and it evenly distributes the parts placed in between the two farthest parts."),
+			hint(10, "Select multiple parts, and it evenly distributes the parts placed in between the two farthest parts."),
 
-			heading(1, "Hollow / Create room"),
+			heading(11, "Hollow / Create room"),
 
 			Button(scope, {
-				LayoutOrder = 2,
+				LayoutOrder = 12,
 				Text = "Make Hollow",
 				Icon = Icons.BoxModel,
 				Variant = "Solid",
@@ -220,7 +220,7 @@ local function GeometryPage(scope: Scope)
 			}),
 
 			PropertyRow(scope, {
-				LayoutOrder = 3,
+				LayoutOrder = 13,
 				Label = "Wall thickness",
 				Control = NumberInput(scope, {
 					Value = GeometryTools.getThickness(),
@@ -234,7 +234,7 @@ local function GeometryPage(scope: Scope)
 			}),
 
 			PropertyRow(scope, {
-				LayoutOrder = 4,
+				LayoutOrder = 14,
 				Label = "Location",
 				Control = Select(scope, {
 					Value = GeometryTools.getLocation(),
@@ -253,13 +253,13 @@ local function GeometryPage(scope: Scope)
 				}),
 			}),
 
-			hint(1, "Select a part, set thickness/location, and it turns it into an enclosed box."),
+			hint(15, "Select a part, set thickness/location, and it turns it into an enclosed box."),
 
-			heading(10, "Set Model Origin"),
+			heading(16, "Set Model Origin"),
 
 			scope:New "Frame" {
 				Name = "ModelActions",
-				LayoutOrder = 11,
+				LayoutOrder = 17,
 				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -293,7 +293,7 @@ local function GeometryPage(scope: Scope)
 				},
 			},
 
-			hint(1, "Recenter origin sets the model's origin to the center of parts, and parts to origin moves the center of parts to the model's origin."),
+			hint(18, "Recenter origin sets the model's origin to the center of parts, and parts to origin moves the center of parts to the model's origin."),
 		},
 	}
 end
