@@ -46,12 +46,18 @@ local function Navbar(scope: Scope, props: {
 		return scope:New "ImageButton" {
 			Name = name,
 			LayoutOrder = order,
-			Image = image,
 			AutoButtonColor = false,
 			BackgroundTransparency = 1,
 			Size = UDim2.new(0, 0, 1, 0),
 			[Children] = {
 				Style.Aspect(scope),
+				Layout.Pad(scope, { All = 2 }),
+				scope:New "ImageLabel" {
+					Name = "Icon",
+					Image = image,
+					BackgroundTransparency = 1,
+					Size = UDim2.new(1, 0, 1, 0),
+				}
 			},
 		}
 	end
@@ -131,8 +137,18 @@ local function Navbar(scope: Scope, props: {
 						},
 					},
 
-					iconButton(4, "Search", Icons.Search),
-					iconButton(5, "Settings", Icons.Settings),
+					scope:New "Frame" {
+						Name = "NavbarActions",
+						LayoutOrder = 4,
+						BackgroundTransparency = 1,
+						Size = UDim2.new(0, 0, 1, 0),
+						AutomaticSize = Enum.AutomaticSize.X,
+						[Children] = {
+							Layout.List(scope, { Dir = "Row", VAlign = "Center" }),
+							iconButton(1, "Search", Icons.Search),
+							iconButton(2, "Settings", Icons.Settings),
+						},
+					}
 				},
 			},
 		},
