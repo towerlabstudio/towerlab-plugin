@@ -6,6 +6,7 @@ local Icons = require(script.Parent.Parent.Icons)
 local Layout = require(script.Parent.Parent.Utils.Layout)
 local Style = require(script.Parent.Parent.Utils.Style)
 
+local StarterPlayer = game:GetService("StarterPlayer")
 local TextService = game:GetService("TextService")
 
 local Children = Fusion.Children
@@ -81,6 +82,18 @@ local function Navbar(scope: Scope, props: {
 		BackgroundColor3 = Theme.Colors.Surface,
 		BorderSizePixel = 0,
 		[Children] = {
+			scope:New "Frame" {
+				Name = "Border",
+				Active = false,
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.fromScale(0, 1),
+				Size = scope:Computed(function(use)
+					return UDim2.new(1, 0, 0, use(Theme.Dimensions.Stroke))
+				end),
+				BackgroundColor3 = Theme.Colors.Border,
+				BorderSizePixel = 0,
+				ZIndex = 3,
+			},
 			-- The whole bar, including the empty stretch, goes home.
 			-- The icon buttons sit above this and keep their own clicks.
 			scope:New "TextButton" {
