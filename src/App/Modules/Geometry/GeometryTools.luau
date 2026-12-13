@@ -67,23 +67,6 @@ local function withRecording(name: string, display: string, action: () -> any): 
 	return result
 end
 
-local function sameSelection(instances: { Instance }): boolean
-	local current = Selection:Get()
-	if #current ~= #instances then
-		return false
-	end
-	local have: { [Instance]: boolean } = {}
-	for _, inst in ipairs(current) do
-		have[inst] = true
-	end
-	for _, inst in ipairs(instances) do
-		if not have[inst] then
-			return false
-		end
-	end
-	return true
-end
-
 local function selectInstances(instances: { any })
 	Selection:Set(instances)
 end
@@ -122,25 +105,23 @@ local function selectedModel(): Model?
 	return nil
 end
 
--- One solid part plus at least one negate. Anything else in the selection is refused.
-local function selectedCutOperands(): (BasePart?, { BasePart })
-	local source: BasePart? = nil
-	local sources = 0
+-- At least one solid part and one negate. Anything else in the selection is refused.
+local function selectedCutOperands(): ({ BasePart }, { BasePart })
+	local sources: { BasePart } = {}
 	local negates: { BasePart } = {}
 	for _, inst in ipairs(Selection:Get()) do
 		if inst:IsA("NegateOperation") then
 			table.insert(negates, inst)
 		elseif inst:IsA("BasePart") then
-			sources += 1
-			source = inst
+			table.insert(sources, inst)
 		else
-			return nil, {}
+			return {}, {}
 		end
 	end
-	if sources ~= 1 or source == nil or #negates == 0 then
-		return nil, {}
+	if #sources == 0 or #negates == 0 then
+		return {}, {}
 	end
-	return source, negates
+	return sources, negates
 end
 
 local function shellPieces(outer: Vector3, thickness: number): { Piece }
@@ -183,17 +164,28 @@ local function hollowPieces(part: BasePart): { Piece }?
 	return shellPieces(outer, thickness)
 end
 
-local function replaceWithPieces(source: BasePart, pieces: { Piece }, extras: { BasePart }): { BasePart }?
+local function replaceWithPieces(
+	source: BasePart,
+	pieces: { Piece },
+	extras: { BasePart },
+	deferPark: boolean?
+): { BasePart }?
 	for _, piece in ipairs(pieces) do
 		if piece.size.X < MIN_SIZE or piece.size.Y < MIN_SIZE or piece.size.Z < MIN_SIZE then
 			return nil
 		end
 	end
 
-	local parent: Instance? = source.Parent
-	for _, extra in ipairs(extras) do
-		if parent ~= nil and (parent == extra or parent:IsDescendantOf(extra)) then
-			parent = extra.Parent
+	local parent = source.Parent
+	local moved = true
+	while parent ~= nil and moved do
+		moved = false
+		for _, extra in ipairs(extras) do
+			if parent == extra or parent:IsDescendantOf(extra) then
+				parent = extra.Parent
+				moved = true
+				break
+			end
 		end
 	end
 	if parent == nil then
@@ -234,6 +226,11 @@ local function replaceWithPieces(source: BasePart, pieces: { Piece }, extras: { 
 	end
 
 	-- Park instead of Destroy. A reparent records reliably; a destroy often does not.
+	-- Several parts defer parking until every one has been cut, so a parent
+	-- part is not moved out from under the parts still waiting.
+	if deferPark then
+		return created
+	end
 	PlaceStore.park(source)
 	for _, extra in ipairs(removeAfter) do
 		PlaceStore.park(extra)
@@ -434,18 +431,14 @@ local function aabbVolume(box: Aabb): number
 	return (box.hi[1] - box.lo[1]) * (box.hi[2] - box.lo[2]) * (box.hi[3] - box.lo[3])
 end
 
--- nil pieces means the negates remove nothing. An empty list means the part is gone.
-local function planCut(): (BasePart?, { BasePart }, { Piece }?)
-	local source, negates = selectedCutOperands()
-	if source == nil then
-		return nil, {}, nil
-	end
-
+-- nil pieces means the negates remove nothing from this part.
+-- An empty list means the part is fully removed.
+local function planSourceCut(source: BasePart, negates: { BasePart }): ({ Piece }?, { BasePart })
 	local halfV = source.Size * 0.5
 	local half = { halfV.X, halfV.Y, halfV.Z }
 	local originalVolume = source.Size.X * source.Size.Y * source.Size.Z
 	if originalVolume <= MIN_SIZE then
-		return nil, {}, nil
+		return nil, {}
 	end
 
 	local overlapping: { BasePart } = {}
@@ -467,7 +460,7 @@ local function planCut(): (BasePart?, { BasePart }, { Piece }?)
 		end
 	end
 	if #cuts == 0 then
-		return nil, {}, nil
+		return nil, {}
 	end
 
 	local sideA, sideB, height = axisOrder(source.CFrame)
@@ -536,9 +529,41 @@ local function planCut(): (BasePart?, { BasePart }, { Piece }?)
 		end
 	end
 	if originalVolume - newVolume <= 1e-4 then
-		return nil, {}, nil
+		return nil, {}
 	end
-	return source, overlapping, pieces
+	return pieces, overlapping
+end
+
+type CutJob = {
+	source: BasePart,
+	pieces: { Piece },
+}
+
+local function planCuts(): ({ CutJob }?, { BasePart }?)
+	local sources, negates = selectedCutOperands()
+	if #sources == 0 then
+		return nil
+	end
+
+	local jobs: { CutJob } = {}
+	local seen: { [BasePart]: boolean } = {}
+	local parked: { BasePart } = {}
+	for _, source in ipairs(sources) do
+		local pieces, hits = planSourceCut(source, negates)
+		if pieces ~= nil then
+			table.insert(jobs, { source = source, pieces = pieces })
+			for _, hit in ipairs(hits) do
+				if not seen[hit] then
+					seen[hit] = true
+					table.insert(parked, hit)
+				end
+			end
+		end
+	end
+	if #jobs == 0 then
+		return nil
+	end
+	return jobs, parked
 end
 
 local function negatableParts(): { BasePart }
@@ -614,22 +639,59 @@ function GeometryTools.hollow()
 end
 
 function GeometryTools.canCut(): boolean
-	local source, negates = selectedCutOperands()
-	return source ~= nil and #negates > 0
+	local sources, negates = selectedCutOperands()
+	return #sources > 0 and #negates > 0
 end
 
 function GeometryTools.cut()
-	local source, negates, pieces = planCut()
-	if source == nil or pieces == nil then
+	local sources, negates = selectedCutOperands()
+	local jobs, parkedNegates = planCuts()
+	if jobs == nil or parkedNegates == nil then
 		return
 	end
-	if source.Parent == nil then
-		return
+
+	-- New pieces must not be parented under a part or negate this cut is about to move.
+	local keepClear: { BasePart } = {}
+	local cutSource: { [BasePart]: boolean } = {}
+	for _, job in ipairs(jobs) do
+		table.insert(keepClear, job.source)
+		cutSource[job.source] = true
 	end
+	local usedNegate: { [BasePart]: boolean } = {}
+	for _, negate in ipairs(parkedNegates) do
+		table.insert(keepClear, negate)
+		usedNegate[negate] = true
+	end
+
 	withRecording("CutPart", "Cut", function()
-		local created = replaceWithPieces(source, pieces :: { Piece }, negates)
-		if created == nil then
-			return nil
+		local created: { Instance } = {}
+		for _, job in ipairs(jobs) do
+			if job.source.Parent == nil then
+				return nil
+			end
+			local made = replaceWithPieces(job.source, job.pieces, keepClear, true)
+			if made == nil then
+				return nil
+			end
+			for _, part in ipairs(made) do
+				table.insert(created, part)
+			end
+		end
+		for _, job in ipairs(jobs) do
+			PlaceStore.park(job.source)
+		end
+		for _, negate in ipairs(parkedNegates) do
+			PlaceStore.park(negate)
+		end
+		for _, source in ipairs(sources) do
+			if not cutSource[source] and source.Parent ~= nil then
+				table.insert(created, source)
+			end
+		end
+		for _, negate in ipairs(negates) do
+			if not usedNegate[negate] and negate.Parent ~= nil then
+				table.insert(created, negate)
+			end
 		end
 		selectInstances(created)
 		return created
@@ -649,27 +711,25 @@ function GeometryTools.negate()
 	if #list == 0 then
 		return
 	end
-	local ok, results = pcall(function()
-		return (plugin :: any):Negate(list)
-	end)
-	if not ok then
-		warn("TowerLab: Negate failed - " .. tostring(results))
-		return
-	end
-	-- Negate records its own undo step. Select only when Studio did not.
-	local instances: { Instance } = {}
-	if typeof(results) == "Instance" then
-		table.insert(instances, results)
-	elseif typeof(results) == "table" then
-		for _, inst in ipairs(results) do
-			if typeof(inst) == "Instance" then
-				table.insert(instances, inst)
+	-- plugin:Negate does not record history on its own.
+	withRecording("NegateParts", "Negate", function()
+		local results = (plugin :: any):Negate(list)
+		local instances: { Instance } = {}
+		if typeof(results) == "Instance" then
+			table.insert(instances, results)
+		elseif typeof(results) == "table" then
+			for _, inst in ipairs(results) do
+				if typeof(inst) == "Instance" then
+					table.insert(instances, inst)
+				end
 			end
 		end
-	end
-	if #instances > 0 and not sameSelection(instances) then
-		Selection:Set(instances)
-	end
+		if #instances == 0 then
+			return nil
+		end
+		selectInstances(instances)
+		return instances
+	end)
 end
 
 function GeometryTools.canDistribute(): boolean
