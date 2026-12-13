@@ -1,7 +1,8 @@
 --!strict
 
 local Fusion = require(script.Parent.Fusion)
-local Theme = require(script.Theme)
+local Theme = require(script.Utils.Theme)
+require(script.Themes)
 local Layout = require(script.Utils.Layout)
 local Navbar = require(script.Layout.Navbar)
 local PageRouter = require(script.PageRouter)

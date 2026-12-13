@@ -1,7 +1,7 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
-local Theme = require(script.Parent.Parent.Theme)
+local Theme = require(script.Parent.Theme)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -37,8 +37,13 @@ local Style = {}
 -- Style.Corner(scope, { Radius = 8 }), defaults to the theme radius
 function Style.Corner(scope: Scope, props: CornerProps?)
 	local options = props or ({} :: CornerProps)
+	local radius = options.Radius or Theme.Dimensions.CornerRadius
 	return scope:New "UICorner" {
-		CornerRadius = UDim.new(0, options.Radius or Theme.Dimensions.CornerRadius),
+		CornerRadius = if typeof(radius) == "number"
+			then UDim.new(0, radius)
+			else scope:Computed(function(use)
+				return UDim.new(0, use(radius))
+			end),
 	}
 end
 

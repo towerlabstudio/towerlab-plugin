@@ -26,26 +26,28 @@ local FlexMode: { [string]: Enum.UIFlexMode } = {
 	Custom = Enum.UIFlexMode.Custom,
 }
 
+type Pixels = Fusion.UsedAs<number>?
+
 type ListProps = {
 	Dir: string?,
-	Gap: number?,
+	Gap: Pixels,
 	HAlign: string?,
 	VAlign: string?,
 }
 type PadProps = {
-	All: number?,
-	X: number?,
-	Y: number?,
-	Top: number?,
-	Bottom: number?,
-	Left: number?,
-	Right: number?,
+	All: Pixels,
+	X: Pixels,
+	Y: Pixels,
+	Top: Pixels,
+	Bottom: Pixels,
+	Left: Pixels,
+	Right: Pixels,
 }
 type GridProps = {
 	Dir: string?,
 	Count: number?,
-	Gap: number?,
-	Cross: number?,
+	Gap: Pixels,
+	Cross: Pixels,
 }
 type FlexProps = {
 	Mode: string?,
@@ -53,6 +55,16 @@ type FlexProps = {
 }
 
 local Layout = {}
+
+-- A theme token is a value. A plain number stays a number.
+local function pixels(scope: Scope, value: any): any
+	if typeof(value) ~= "number" then
+		return scope:Computed(function(use)
+			return UDim.new(0, use(value))
+		end)
+	end
+	return UDim.new(0, value)
+end
 
 -- Looks up a short key, falling back to a default and erroring on typos
 local function pick<T>(map: { [string]: T }, key: string?, default: T, label: string): T
@@ -67,7 +79,7 @@ function Layout.List(scope: Scope, props: ListProps?)
 	local options = props or ({} :: ListProps)
 	return scope:New "UIListLayout" {
 		FillDirection = pick(Dir, options.Dir, Dir.Col, "direction"),
-		Padding = UDim.new(0, options.Gap or 0),
+		Padding = pixels(scope, options.Gap or 0),
 		HorizontalAlignment = pick(HAlign, options.HAlign, HAlign.Left, "h-align"),
 		VerticalAlignment = pick(VAlign, options.VAlign, VAlign.Top, "v-align"),
 		SortOrder = Enum.SortOrder.LayoutOrder, -- fixed, so LayoutOrder always works
@@ -82,10 +94,10 @@ function Layout.Pad(scope: Scope, props: PadProps?)
 	local x = options.X or all
 	local y = options.Y or all
 	return scope:New "UIPadding" {
-		PaddingTop = UDim.new(0, options.Top or y),
-		PaddingBottom = UDim.new(0, options.Bottom or y),
-		PaddingLeft = UDim.new(0, options.Left or x),
-		PaddingRight = UDim.new(0, options.Right or x),
+		PaddingTop = pixels(scope, options.Top or y),
+		PaddingBottom = pixels(scope, options.Bottom or y),
+		PaddingLeft = pixels(scope, options.Left or x),
+		PaddingRight = pixels(scope, options.Right or x),
 	}
 end
 
@@ -97,18 +109,40 @@ function Layout.Grid(scope: Scope, props: GridProps?)
 	local isRow = (options.Dir or "Row") == "Row"
 	local count = options.Count or 1
 	local gap = options.Gap or 0
-	local share = 1 / count
-	local spare = -gap * (count - 1) / count -- removes the gaps from the split
 	local cross = options.Cross or 0
+	local share = 1 / count
 
-	local cellSize = if isRow
-		then UDim2.new(share, spare, 0, cross)
-		else UDim2.new(0, cross, share, spare)
+	local function metrics(read: (any) -> number): (UDim2, UDim2)
+		local gapPx = if typeof(gap) == "number" then gap else read(gap)
+		local crossPx = if typeof(cross) == "number" then cross else read(cross)
+		local spare = -gapPx * (count - 1) / count -- removes the gaps from the split
+		local cellSize = if isRow
+			then UDim2.new(share, spare, 0, crossPx)
+			else UDim2.new(0, crossPx, share, spare)
+		return cellSize, UDim2.fromOffset(gapPx, gapPx)
+	end
+
+	local cellSize: any
+	local cellPadding: any
+	if typeof(gap) ~= "number" or typeof(cross) ~= "number" then
+		cellSize = scope:Computed(function(use)
+			local size, _padding = metrics(use)
+			return size
+		end)
+		cellPadding = scope:Computed(function(use)
+			local _size, padding = metrics(use)
+			return padding
+		end)
+	else
+		cellSize, cellPadding = metrics(function(value)
+			return value
+		end)
+	end
 
 	return scope:New "UIGridLayout" {
 		FillDirection = if isRow then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical,
 		FillDirectionMaxCells = count,
-		CellPadding = UDim2.fromOffset(gap, gap),
+		CellPadding = cellPadding,
 		CellSize = cellSize,
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}

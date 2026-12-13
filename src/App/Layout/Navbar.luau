@@ -1,7 +1,7 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
-local Theme = require(script.Parent.Parent.Theme)
+local Theme = require(script.Parent.Parent.Utils.Theme)
 local Icons = require(script.Parent.Parent.Icons)
 local Layout = require(script.Parent.Parent.Utils.Layout)
 local Style = require(script.Parent.Parent.Utils.Style)
@@ -10,6 +10,7 @@ local TextService = game:GetService("TextService")
 
 local Children = Fusion.Children
 local OnEvent = Fusion.OnEvent
+local peek = Fusion.peek
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -69,7 +70,7 @@ local function Navbar(scope: Scope, props: {
 	local titleWidth = TextService:GetTextSize(
 		"TowerLab",
 		TITLE_SIZE,
-		Theme.Typography.FontBold,
+		peek(Theme.Typography.FontBold),
 		Vector2.new(400, TITLE_SIZE)
 	).X
 

@@ -32,7 +32,8 @@ Luau is `--!strict`. UI is [Fusion 0.3](https://elttob.uk/Fusion/0.3/), vendored
 | `src/App/Components` | Shared controls |
 | `src/App/Utils` | `Layout` and `Style` |
 | `src/App/Layout` | The header |
-| `src/App/Theme.luau` | Color, type, spacing |
+| `src/App/Themes.luau` | Light and dark theme objects, registered with `addTheme` |
+| `src/App/Utils/Theme.luau` | Live theme. `addTheme`, mode, and the values the UI reads |
 | `src/App/Icons.luau` | `rbxassetid` names |
 | `src/App/PageRouter.luau` | Mounts the active page and slides the rest out |
 | `.dev` | The standalone plugins these tools were ported from |
@@ -136,7 +137,7 @@ ChangeHistoryService:FinishRecording(recordingId, if ok and result ~= nil and re
 
 `Selection:Set` belongs inside that recording so undo restores the previous selection too. Clone a part, parent it, then set `Size` and `CFrame`. History only records property changes after the instance is in the place. If a recording is already open, `PlaceStore` joins it instead of starting a second one.
 
-Plugin preferences that are not part of the place go through `PluginConfig`. It stores one JSON document under the plugin setting `TowerLab`, with `version` for later migrations. Theme, box-select mode, and lighting apply mode live there. `Theme.Colors` are Fusion values. Bind them directly on instances. Inside a `Computed`, read them with `use` so Auto can repaint when the Studio theme changes.
+Plugin preferences that are not part of the place go through `PluginConfig`. It stores one JSON document under the plugin setting `TowerLab`, with `version` for later migrations. Theme, box-select mode, and lighting apply mode live there. `App/Themes.luau` registers each full theme with `Theme.addTheme`. Auto, Light, and Dark swap that whole object. The fields on `Utils/Theme` are Fusion values. Bind them on instances. Inside a `Computed`, read them with `use`.
 
 ## Tools
 

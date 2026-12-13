@@ -1,0 +1,141 @@
+--!strict
+-- Live theme. Definitions are registered with addTheme from App/Themes.luau.
+-- Applying a theme copies the whole object onto these values, so a mode
+-- change can alter any field, not only colors.
+
+local Fusion = require(script.Parent.Parent.Parent.Fusion)
+local PluginConfig = require(script.Parent.Parent.Modules.PluginConfig)
+
+local peek = Fusion.peek
+
+local Theme = {}
+
+local registry: { [string]: { [string]: any } } = {}
+local live: { [string]: any }? = nil
+local shadeImpl: (Color3, number) -> Color3 = function(color)
+	return color
+end
+local themeScope = Fusion.scoped(Fusion)
+local listening = false
+
+local function isLeaf(value: any): boolean
+	local kind = typeof(value)
+	return kind == "Color3" or kind == "number" or kind == "EnumItem"
+end
+
+local function build(source: { [string]: any }): { [string]: any }
+	local node: { [string]: any } = {}
+	for key, value in source do
+		if typeof(value) == "table" then
+			node[key] = build(value)
+		elseif isLeaf(value) then
+			node[key] = themeScope:Value(value)
+		end
+	end
+	return node
+end
+
+local function applyOnto(source: { [string]: any }, node: { [string]: any })
+	for key, value in source do
+		local slot = node[key]
+		if slot == nil then
+			continue
+		end
+		if typeof(value) == "table" then
+			applyOnto(value, slot)
+		elseif isLeaf(value) and peek(slot) ~= value then
+			slot:set(value)
+		end
+	end
+end
+
+local function studioIsLight(): boolean
+	local ok, theme = pcall(function()
+		return settings().Studio.Theme
+	end)
+	if not ok or typeof(theme) ~= "Instance" or not theme:IsA("StudioTheme") then
+		return false
+	end
+	if theme.Name == "Light" then
+		return true
+	end
+	if theme.Name == "Dark" then
+		return false
+	end
+	local colorOk, background = pcall(function()
+		return theme:GetColor(Enum.StudioStyleGuideColor.MainBackground)
+	end)
+	if not colorOk or typeof(background) ~= "Color3" then
+		return false
+	end
+	return (background.R + background.G + background.B) / 3 > 0.6
+end
+
+local function resolvedName(): string
+	local mode = PluginConfig.getTheme()
+	if mode == "light" or mode == "dark" then
+		return mode
+	end
+	return if studioIsLight() then "light" else "dark"
+end
+
+local function apply()
+	local spec = registry[resolvedName()]
+	local node = live
+	if spec == nil or node == nil then
+		return
+	end
+	applyOnto(spec, node)
+	if typeof(spec.shade) == "function" then
+		shadeImpl = spec.shade
+	end
+end
+
+function Theme.addTheme(name: string, spec: { [string]: any })
+	registry[name] = spec
+	if live == nil then
+		local built = build(spec)
+		live = built
+		Theme.Colors = built.Colors
+		Theme.ColorModifiers = built.ColorModifiers
+		Theme.Transparencies = built.Transparencies
+		Theme.Typography = built.Typography
+		Theme.Spacing = built.Spacing
+		Theme.Dimensions = built.Dimensions
+	end
+	if typeof(spec.shade) == "function" and shadeImpl ~= spec.shade and resolvedName() == name then
+		shadeImpl = spec.shade
+	end
+end
+
+function Theme.shade(color: Color3, amount: number): Color3
+	return shadeImpl(color, amount)
+end
+
+function Theme.getMode(): PluginConfig.ThemeMode
+	return PluginConfig.getTheme()
+end
+
+function Theme.setMode(mode: PluginConfig.ThemeMode)
+	PluginConfig.setTheme(mode)
+	apply()
+end
+
+function Theme.start(): () -> ()
+	apply()
+	if listening then
+		return function() end
+	end
+	listening = true
+	local connection = settings().Studio.ThemeChanged:Connect(function()
+		if PluginConfig.getTheme() == "auto" then
+			apply()
+		end
+	end)
+	return function()
+		connection:Disconnect()
+		listening = false
+	end
+end
+
+return Theme

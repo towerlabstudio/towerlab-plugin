@@ -1,7 +1,7 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
-local Theme = require(script.Parent.Parent.Theme)
+local Theme = require(script.Parent.Parent.Utils.Theme)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -29,7 +29,12 @@ local function Icon(scope: Scope, props: {
 		ImageTransparency = props.Transparency or 0,
 		Rotation = props.Rotation or 0,
 		ScaleType = Enum.ScaleType.Fit,
-		Size = UDim2.fromOffset(size, size),
+		Size = if typeof(size) == "number"
+			then UDim2.fromOffset(size, size)
+			else scope:Computed(function(use)
+				local side = use(size)
+				return UDim2.fromOffset(side, side)
+			end),
 		Position = props.Position or UDim2.fromScale(0, 0),
 		AnchorPoint = props.AnchorPoint or Vector2.zero,
 	}

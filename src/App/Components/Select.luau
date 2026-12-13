@@ -1,7 +1,7 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
-local Theme = require(script.Parent.Parent.Theme)
+local Theme = require(script.Parent.Parent.Utils.Theme)
 local Icons = require(script.Parent.Parent.Icons)
 local Layout = require(script.Parent.Parent.Utils.Layout)
 local Style = require(script.Parent.Parent.Utils.Style)
@@ -132,10 +132,10 @@ local function Select(scope: Scope, props: {
 			return use(Theme.Colors.Surface)
 		end
 		if use(pressed) then
-			return Theme.shade(use(Theme.Colors.Surface), Theme.ColorModifiers.Surface.Pressed)
+			return Theme.shade(use(Theme.Colors.Surface), use(Theme.ColorModifiers.Surface.Pressed))
 		end
 		if use(hovered) or use(open) then
-			return Theme.shade(use(Theme.Colors.Surface), Theme.ColorModifiers.Surface.Hover)
+			return Theme.shade(use(Theme.Colors.Surface), use(Theme.ColorModifiers.Surface.Hover))
 		end
 		return use(Theme.Colors.Surface)
 	end), SPRING_SPEED, 1)
@@ -201,7 +201,7 @@ local function Select(scope: Scope, props: {
 				if use(current) == choice.Value then
 					return use(Theme.Colors.Surface):Lerp(use(Theme.Colors.Accent), 0.18)
 				end
-				return Theme.shade(use(Theme.Colors.Surface), Theme.ColorModifiers.Surface.Hover)
+				return Theme.shade(use(Theme.Colors.Surface), use(Theme.ColorModifiers.Surface.Hover))
 			end),
 			BackgroundTransparency = scope:Computed(function(use)
 				if use(hot) or use(current) == choice.Value then
@@ -215,7 +215,9 @@ local function Select(scope: Scope, props: {
 					Name = "Label",
 					BackgroundTransparency = 1,
 					BorderSizePixel = 0,
-					Size = UDim2.new(1, -(12 + Theme.Spacing.XS), 1, 0),
+					Size = scope:Computed(function(use)
+						return UDim2.new(1, -(12 + use(Theme.Spacing.XS)), 1, 0)
+					end),
 					Font = Theme.Typography.Font,
 					Text = choice.Label,
 					TextSize = Theme.Typography.SizeMD,
@@ -335,7 +337,9 @@ local function Select(scope: Scope, props: {
 				Name = "Value",
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
-				Size = UDim2.new(1, -(14 + Theme.Spacing.XS), 1, 0),
+				Size = scope:Computed(function(use)
+					return UDim2.new(1, -(14 + use(Theme.Spacing.XS)), 1, 0)
+				end),
 				Font = Theme.Typography.Font,
 				Text = label,
 				TextScaled = true,

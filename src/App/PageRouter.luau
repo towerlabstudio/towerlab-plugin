@@ -1,7 +1,7 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Fusion)
-local Theme = require(script.Parent.Theme)
+local Theme = require(script.Parent.Utils.Theme)
 
 local peek = Fusion.peek
 

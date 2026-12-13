@@ -1,7 +1,7 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
-local Theme = require(script.Parent.Parent.Theme)
+local Theme = require(script.Parent.Parent.Utils.Theme)
 local Layout = require(script.Parent.Parent.Utils.Layout)
 
 local Children = Fusion.Children
@@ -38,7 +38,9 @@ local function PropertyRow(scope: Scope, props: {
 
 			scope:New "Frame" {
 				Name = "Control",
-				Size = UDim2.new(0.6, -Theme.Spacing.LG, 1, 0),
+				Size = scope:Computed(function(use)
+					return UDim2.new(0.6, -use(Theme.Spacing.LG), 1, 0)
+				end),
 				BackgroundTransparency = 1,
 
 				[Children] = { props.Control },

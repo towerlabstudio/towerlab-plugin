@@ -1,7 +1,7 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
-local Theme = require(script.Parent.Parent.Theme)
+local Theme = require(script.Parent.Parent.Utils.Theme)
 local Layout = require(script.Parent.Parent.Utils.Layout)
 local Style = require(script.Parent.Parent.Utils.Style)
 local Icon = require(script.Parent.Icon)
@@ -64,90 +64,86 @@ local function paint(
 	isPressed: boolean,
 	isHovered: boolean
 ): Paint
-	local function color(source: Fusion.Value<Color3>): Color3
-		return use(source)
-	end
-
 	if isDisabled then
 		return {
-			Background = if tone == "Primary" then color(Theme.Colors.AccentBorder) else color(Theme.Colors.Surface),
+			Background = if tone == "Primary" then use(Theme.Colors.AccentBorder) else use(Theme.Colors.Surface),
 			BackgroundTransparency = if variant == "Solid" then 0 else 1,
-			Text = if tone == "Primary" then color(Theme.Colors.AccentText) else color(Theme.Colors.Disabled),
+			Text = if tone == "Primary" then use(Theme.Colors.AccentText) else use(Theme.Colors.Disabled),
 			Border = if variant == "Outline" and tone == "Primary"
-				then color(Theme.Colors.Disabled)
-				else color(Theme.Colors.Border),
+				then use(Theme.Colors.Disabled)
+				else use(Theme.Colors.Border),
 		}
 	end
 
 	if variant == "Solid" and tone == "Primary" then
-		local background = color(Theme.Colors.Accent)
+		local background = use(Theme.Colors.Accent)
 		if isSelected then
-			background = Theme.shade(background, Theme.ColorModifiers.Accent.Selected)
+			background = Theme.shade(background, use(Theme.ColorModifiers.Accent.Selected))
 		end
 		if isPressed then
-			background = Theme.shade(background, Theme.ColorModifiers.Accent.Pressed)
+			background = Theme.shade(background, use(Theme.ColorModifiers.Accent.Pressed))
 		elseif isHovered then
-			background = Theme.shade(background, Theme.ColorModifiers.Accent.Hover)
+			background = Theme.shade(background, use(Theme.ColorModifiers.Accent.Hover))
 		end
 		return {
 			Background = background,
 			BackgroundTransparency = 0,
-			Text = color(Theme.Colors.AccentText),
+			Text = use(Theme.Colors.AccentText),
 			Border = background,
 		}
 	end
 
 	if variant == "Solid" then
-		local background = color(Theme.Colors.Surface)
+		local background = use(Theme.Colors.Surface)
 		if isSelected then
-			background = Theme.shade(background, Theme.ColorModifiers.Surface.Selected)
+			background = Theme.shade(background, use(Theme.ColorModifiers.Surface.Selected))
 		end
 		if isPressed then
-			background = Theme.shade(background, Theme.ColorModifiers.Surface.Pressed)
+			background = Theme.shade(background, use(Theme.ColorModifiers.Surface.Pressed))
 		elseif isHovered then
-			background = Theme.shade(background, Theme.ColorModifiers.Surface.Hover)
+			background = Theme.shade(background, use(Theme.ColorModifiers.Surface.Hover))
 		end
 		return {
 			Background = background,
 			BackgroundTransparency = 0,
-			Text = color(Theme.Colors.Text),
-			Border = if isSelected then color(Theme.Colors.AccentBorder) else color(Theme.Colors.Border),
+			Text = use(Theme.Colors.Text),
+			Border = if isSelected then use(Theme.Colors.AccentBorder) else use(Theme.Colors.Border),
 		}
 	end
 
 	local primary = tone == "Primary"
-	local background = if primary then color(Theme.Colors.Accent) else color(Theme.Colors.Surface)
-	local text = if primary then color(Theme.Colors.Accent) else color(Theme.Colors.Text)
-	local border = if primary then color(Theme.Colors.AccentBorder) else color(Theme.Colors.Border)
+	local background = if primary then use(Theme.Colors.Accent) else use(Theme.Colors.Surface)
+	local text = if primary then use(Theme.Colors.Accent) else use(Theme.Colors.Text)
+	local border = if primary then use(Theme.Colors.AccentBorder) else use(Theme.Colors.Border)
 	local transparency = 1
 	local accentTransparency = Theme.Transparencies.Accent
 
 	if isSelected then
 		if primary then
-			transparency = accentTransparency.Selected
+			transparency = use(accentTransparency.Selected)
 		elseif variant == "Outline" then
-			text = color(Theme.Colors.Accent)
-			border = color(Theme.Colors.AccentBorder)
+			text = use(Theme.Colors.Accent)
+			border = use(Theme.Colors.AccentBorder)
 		else
-			text = color(Theme.Colors.Accent)
+			text = use(Theme.Colors.Accent)
 			transparency = 0
 		end
 	end
 
 	if isPressed then
 		if primary then
-			transparency = accentTransparency.Pressed
+			transparency = use(accentTransparency.Pressed)
 		else
-			background = Theme.shade(color(Theme.Colors.Surface), Theme.ColorModifiers.Subtle.Pressed)
+			background = Theme.shade(use(Theme.Colors.Surface), use(Theme.ColorModifiers.Subtle.Pressed))
 			transparency = 0
 		end
 	elseif isHovered then
 		if primary then
 			transparency = if isSelected
-				then accentTransparency.SelectedHover
-				else accentTransparency.Hover
+				then use(accentTransparency.SelectedHover)
+				else use(accentTransparency.Hover)
 		else
-			background = Theme.shade(color(Theme.Colors.Surface), Theme.ColorModifiers.Subtle.Hover)
+			background = Theme.shade(use(Theme.Colors.Surface), use(Theme.ColorModifiers.Subtle.Hover))
 			transparency = 0
 		end
 	end
