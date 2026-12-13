@@ -137,7 +137,7 @@ local function Navbar(scope: Scope, props: {
 						},
 					},
 
-					--[[scope:New "Frame" {
+					scope:New "Frame" {
 						Name = "NavbarActions",
 						LayoutOrder = 4,
 						BackgroundTransparency = 1,
@@ -145,10 +145,10 @@ local function Navbar(scope: Scope, props: {
 						AutomaticSize = Enum.AutomaticSize.X,
 						[Children] = {
 							Layout.List(scope, { Dir = "Row", VAlign = "Center" }),
-							iconButton(1, "Search", Icons.Search),
+							--iconButton(1, "Search", Icons.Search),
 							iconButton(2, "Settings", Icons.Settings),
 						},
-					}]]
+					}
 				},
 			},
 		},
