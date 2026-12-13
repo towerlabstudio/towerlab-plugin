@@ -15,28 +15,33 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local HEADER_HEIGHT = 36
 local TITLE_SIZE = 18
-local FADE = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+-- Same spring as the page slide: 6 Hz, critically damped.
+local SPRING_SPEED = 6 * math.pi * 2
+local SPRING_DAMPING = 1
 
 local function Navbar(scope: Scope, props: {
 	LayoutOrder: number,
 	CurrentPage: Fusion.UsedAs<string>,
 	OnHome: () -> (),
 })
-	-- 0 on the home page ("TowerLab"), 1 on every other page ("Home").
-	local away = scope:Tween(scope:Computed(function(use)
-		return if use(props.CurrentPage) == "Home" then 0 else 1
-	end), FADE)
+	-- 0 on the home page, 1 on any other page. Forward sends TowerLab off the
+	-- left while Home enters from the right. Backward runs that path in reverse.
+	local away = scope:Spring(scope:Computed(function(use)
+		return if use(props.CurrentPage) == "Home" then 0 else 1.5
+	end), SPRING_SPEED, SPRING_DAMPING)
 
-	local function title(text: string, transparency: Fusion.UsedAs<number>)
+	local function title(text: string, slide: Fusion.UsedAs<number>)
 		return scope:New "TextLabel" {
 			Name = text,
 			BackgroundTransparency = 1,
 			Size = UDim2.fromScale(1, 1),
+			Position = scope:Computed(function(use)
+				return UDim2.fromScale(use(slide), 0)
+			end),
 			Font = Theme.Typography.FontBold,
 			Text = text,
 			TextSize = TITLE_SIZE,
 			TextColor3 = Theme.Colors.Text,
-			TextTransparency = transparency,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Center,
 		}
@@ -111,17 +116,20 @@ local function Navbar(scope: Scope, props: {
 						},
 					},
 
-					-- Width stays on the longer word so the crossfade does not shift the icons.
+					-- Width stays on the longer word so the slide does not shift the icons.
 					scope:New "Frame" {
 						Name = "Title",
 						LayoutOrder = 2,
 						BackgroundTransparency = 1,
 						Active = false,
+						ClipsDescendants = true,
 						Size = UDim2.new(0, titleWidth, 1, 0),
 						[Children] = {
-							title("TowerLab", away),
+							title("TowerLab", scope:Computed(function(use)
+								return -use(away)
+							end)),
 							title("Home", scope:Computed(function(use)
-								return 1 - use(away)
+								return 1.5 - use(away)
 							end)),
 						},
 					},
