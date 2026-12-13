@@ -6,115 +6,133 @@ local Icons = require(script.Parent.Parent.Icons)
 local Layout = require(script.Parent.Parent.Utils.Layout)
 local Style = require(script.Parent.Parent.Utils.Style)
 
+local TextService = game:GetService("TextService")
+
 local Children = Fusion.Children
 local OnEvent = Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
+local HEADER_HEIGHT = 36
+local TITLE_SIZE = 18
+local FADE = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
 local function Navbar(scope: Scope, props: {
 	LayoutOrder: number,
+	CurrentPage: Fusion.UsedAs<string>,
 	OnHome: () -> (),
 })
+	-- 0 on the home page ("TowerLab"), 1 on every other page ("Home").
+	local away = scope:Tween(scope:Computed(function(use)
+		return if use(props.CurrentPage) == "Home" then 0 else 1
+	end), FADE)
+
+	local function title(text: string, transparency: Fusion.UsedAs<number>)
+		return scope:New "TextLabel" {
+			Name = text,
+			BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 1),
+			Font = Theme.Typography.FontBold,
+			Text = text,
+			TextSize = TITLE_SIZE,
+			TextColor3 = Theme.Colors.Text,
+			TextTransparency = transparency,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Center,
+		}
+	end
+
+	local function iconButton(order: number, name: string, image: string)
+		return scope:New "ImageButton" {
+			Name = name,
+			LayoutOrder = order,
+			Image = image,
+			AutoButtonColor = false,
+			BackgroundTransparency = 1,
+			Size = UDim2.new(0, 0, 1, 0),
+			[Children] = {
+				Style.Aspect(scope),
+			},
+		}
+	end
+
+	local titleWidth = TextService:GetTextSize(
+		"TowerLab",
+		TITLE_SIZE,
+		Theme.Typography.FontBold,
+		Vector2.new(400, TITLE_SIZE)
+	).X
+
 	return scope:New "Frame" {
 		Name = "Header",
 		LayoutOrder = props.LayoutOrder,
-		Size = UDim2.new(1, 0, 0, 32),
+		Size = UDim2.new(1, 0, 0, HEADER_HEIGHT),
 		BackgroundColor3 = Theme.Colors.Surface,
+		BorderSizePixel = 0,
 		[Children] = {
-			Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.Compact }),
-			Layout.Pad(scope, { All = Theme.Spacing.Compact }),
-			scope:New "ImageLabel" {
-				LayoutOrder = 1,
-				Image = Icons.Logo,
-				BackgroundTransparency = 1,
-				Size = UDim2.new(0, 0, 1, 0),
-				[Children] = {
-					Style.Aspect(scope),
-				},
-			},
+			-- The whole bar, including the empty stretch, goes home.
+			-- The icon buttons sit above this and keep their own clicks.
 			scope:New "TextButton" {
-				LayoutOrder = 2,
-				Size = UDim2.new(0, 0, 1, 0),
-				AutomaticSize = Enum.AutomaticSize.X,
+				Name = "HomeHit",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
 				AutoButtonColor = false,
-				BackgroundColor3 = Theme.Colors.Background,
 				Text = "",
+				ZIndex = 1,
 				[OnEvent "Activated"] = function()
 					props.OnHome()
 				end,
-				[Children] = {
-					Layout.Flex(scope, { Mode = "Custom", Ratio = 1 }),
-					Style.Corner(scope),
-					Layout.Pad(scope, { All = Theme.Spacing.Field }),
-					Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.Compact }),
-
-					scope:New "ImageLabel" {
-						LayoutOrder = 1,
-						Image = Icons.Home,
-						BackgroundTransparency = 1,
-						Size = UDim2.new(0, 0, 1, 0),
-						[Children] = {
-							Style.Aspect(scope),
-						},
-					},
-
-					scope:New "TextLabel" {
-						LayoutOrder = 2,
-						BackgroundTransparency = 1,
-						Size = UDim2.new(0, 0, 1, 0),
-						AutomaticSize = Enum.AutomaticSize.X,
-						Text = "Home",
-						TextColor3 = Theme.Colors.Text,
-						Font = Theme.Typography.Font,
-						TextScaled = true,
-						TextXAlignment = Enum.TextXAlignment.Left,
-					},
-				},
 			},
-			scope:New "TextButton" {
-				LayoutOrder = 3,
-				Size = UDim2.new(0, 0, 1, 0),
-				AutomaticSize = Enum.AutomaticSize.X,
-				AutoButtonColor = false,
-				BackgroundColor3 = Theme.Colors.Background,
-				Text = "",
-				[Children] = {
-					Layout.Flex(scope, { Mode = "Custom", Ratio = 3 }),
-					Style.Corner(scope),
-					Layout.Pad(scope, { All = Theme.Spacing.Field }),
-					Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.Compact }),
-
-					scope:New "ImageLabel" {
-						LayoutOrder = 1,
-						Image = Icons.Search,
-						BackgroundTransparency = 1,
-						Size = UDim2.new(0, 0, 1, 0),
-						[Children] = {
-							Style.Aspect(scope),
-						},
-					},
-
-					scope:New "TextLabel" {
-						LayoutOrder = 2,
-						BackgroundTransparency = 1,
-						Size = UDim2.new(0, 0, 1, 0),
-						AutomaticSize = Enum.AutomaticSize.X,
-						Text = "Go to...",
-						TextColor3 = Theme.Colors.Text,
-						Font = Theme.Typography.Font,
-						TextScaled = true,
-						TextXAlignment = Enum.TextXAlignment.Left,
-					},
-				},
-			},
-			scope:New "ImageButton" {
-				LayoutOrder = 4,
-				Image = Icons.Settings,
-				AutoButtonColor = false,
+			scope:New "Frame" {
+				Name = "Bar",
+				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
-				Size = UDim2.new(0, 0, 1, 0),
+				Active = false,
+				ZIndex = 2,
 				[Children] = {
-					Style.Aspect(scope),
+					Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.SM, VAlign = "Center" }),
+					Layout.Pad(scope, { All = Theme.Spacing.Compact }),
+
+					scope:New "ImageLabel" {
+						Name = "Logo",
+						LayoutOrder = 1,
+						Image = Icons.Logo,
+						BackgroundTransparency = 1,
+						Active = false,
+						Size = UDim2.new(0, 0, 1, 0),
+						[Children] = {
+							Style.Aspect(scope),
+						},
+					},
+
+					-- Width stays on the longer word so the crossfade does not shift the icons.
+					scope:New "Frame" {
+						Name = "Title",
+						LayoutOrder = 2,
+						BackgroundTransparency = 1,
+						Active = false,
+						Size = UDim2.new(0, titleWidth, 1, 0),
+						[Children] = {
+							title("TowerLab", away),
+							title("Home", scope:Computed(function(use)
+								return 1 - use(away)
+							end)),
+						},
+					},
+
+					scope:New "Frame" {
+						Name = "Spacer",
+						LayoutOrder = 3,
+						BackgroundTransparency = 1,
+						Active = false,
+						Size = UDim2.new(0, 0, 1, 0),
+						[Children] = {
+							Layout.Flex(scope, { Mode = "Fill" }),
+						},
+					},
+
+					iconButton(4, "Search", Icons.Search),
+					iconButton(5, "Settings", Icons.Settings),
 				},
 			},
 		},

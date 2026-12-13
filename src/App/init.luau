@@ -90,6 +90,7 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 			Layout.List(scope),
 			Navbar(scope, {
 				LayoutOrder = 1,
+				CurrentPage = currentPage,
 				OnHome = function()
 					navigate("Home", true)
 				end,
