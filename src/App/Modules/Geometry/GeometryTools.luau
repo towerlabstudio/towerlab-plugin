@@ -1,6 +1,7 @@
 --!strict
--- Hollow, cut, distribute, and model-origin tools for the Geometry page.
--- Hollow turns one part into a six-part room. Cut subtracts negates into
+-- Hollow, frame, cut, distribute, and model-origin tools for the Geometry page.
+-- Hollow turns one part into a six-part room. Frame places walls outside one
+-- part and leaves the corner edges open. Cut subtracts negates into
 -- side-by-side pieces so climbing faces are not split into stacked parts.
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
@@ -18,6 +19,7 @@ local EPS = 1e-4
 local SIGNS = { -1, 1 }
 
 export type HollowLocation = "Inside" | "Outside"
+export type FrameDirection = "X" | "Y" | "Z" | "Box"
 
 type Piece = {
 	center: Vector3,
@@ -38,6 +40,15 @@ local pluginRef: Plugin? = nil
 local started = false
 local wallThickness = 1
 local hollowLocation: HollowLocation = "Inside"
+local frameDirection: FrameDirection = "Y"
+
+-- X=1, Y=2, Z=3. Box has no open axis.
+local FRAME_HOLE: { [FrameDirection]: number } = {
+	X = 1,
+	Y = 2,
+	Z = 3,
+	Box = 0,
+}
 
 -- One undo step for everything action touches, including Selection:Set.
 -- Nothing is edited unless a recording is actually open. A failure cancels
@@ -162,6 +173,49 @@ local function hollowPieces(part: BasePart): { Piece }?
 		end
 	end
 	return shellPieces(outer, thickness)
+end
+
+-- Walls sit just outside the part and cover only that face. They stop at the
+-- part's edges, so nothing runs past it and the corners stay open. A hole
+-- axis simply has no wall. Box is the same sizing on all six faces.
+local function framePieces(part: BasePart): { Piece }?
+	local thickness = wallThickness
+	if thickness ~= thickness or thickness < MIN_SIZE then
+		return nil
+	end
+	local size = part.Size
+	local dims = { size.X, size.Y, size.Z }
+	local halves = { size.X * 0.5, size.Y * 0.5, size.Z * 0.5 }
+	for axis = 1, 3 do
+		if dims[axis] ~= dims[axis] or dims[axis] < MIN_SIZE then
+			return nil
+		end
+	end
+
+	local hole = FRAME_HOLE[frameDirection]
+	local pieces: { Piece } = {}
+	for axis = 1, 3 do
+		if axis == hole then
+			continue
+		end
+		local wall = { 0, 0, 0 }
+		wall[axis] = thickness
+		for other = 1, 3 do
+			if other ~= axis then
+				wall[other] = dims[other]
+			end
+		end
+		local wallSize = Vector3.new(wall[1], wall[2], wall[3])
+		for _, sign in ipairs(SIGNS) do
+			local center = { 0, 0, 0 }
+			center[axis] = sign * (halves[axis] + thickness * 0.5)
+			table.insert(pieces, {
+				center = Vector3.new(center[1], center[2], center[3]),
+				size = wallSize,
+			})
+		end
+	end
+	return pieces
 end
 
 local function replaceWithPieces(
@@ -606,6 +660,17 @@ function GeometryTools.setLocation(location: HollowLocation)
 	hollowLocation = location
 end
 
+function GeometryTools.getDirection(): FrameDirection
+	return frameDirection
+end
+
+function GeometryTools.setDirection(direction: FrameDirection)
+	if direction ~= "X" and direction ~= "Y" and direction ~= "Z" and direction ~= "Box" then
+		return
+	end
+	frameDirection = direction
+end
+
 function GeometryTools.getHollowPart(): BasePart?
 	return selectedSinglePart()
 end
@@ -633,6 +698,30 @@ function GeometryTools.hollow()
 			return nil
 		end
 		-- Same undo step as the delete: redo selects the walls, undo selects the original part.
+		selectInstances(created)
+		return created
+	end)
+end
+
+function GeometryTools.canFrame(): boolean
+	local part = selectedSinglePart()
+	return part ~= nil and framePieces(part) ~= nil
+end
+
+function GeometryTools.frame()
+	local part = selectedSinglePart()
+	if part == nil then
+		return
+	end
+	local pieces = framePieces(part)
+	if pieces == nil or part.Parent == nil then
+		return
+	end
+	withRecording("CreateFrame", "Frame", function()
+		local created = replaceWithPieces(part, pieces :: { Piece }, {})
+		if created == nil then
+			return nil
+		end
 		selectInstances(created)
 		return created
 	end)

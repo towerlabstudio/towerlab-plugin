@@ -20,6 +20,7 @@ local ROW_HEIGHT = 32
 
 local function GeometryPage(scope: Scope)
 	local canHollow = scope:Value(false)
+	local canFrame = scope:Value(false)
 	local canCut = scope:Value(false)
 	local canNegate = scope:Value(false)
 	local canDistribute = scope:Value(false)
@@ -32,6 +33,7 @@ local function GeometryPage(scope: Scope)
 			sizeWatch = nil
 		end
 		canHollow:set(GeometryTools.canHollow())
+		canFrame:set(GeometryTools.canFrame())
 		canCut:set(GeometryTools.canCut())
 		canNegate:set(GeometryTools.canNegate())
 		canDistribute:set(GeometryTools.canDistribute())
@@ -41,6 +43,7 @@ local function GeometryPage(scope: Scope)
 		if part ~= nil then
 			sizeWatch = part:GetPropertyChangedSignal("Size"):Connect(function()
 				canHollow:set(GeometryTools.canHollow())
+				canFrame:set(GeometryTools.canFrame())
 			end)
 		end
 	end
@@ -158,10 +161,10 @@ local function GeometryPage(scope: Scope)
 				Variant = "Solid",
 				Color = "Primary",
 				Disabled = scope:Computed(function(use)
-					return not use(canHollow)
+					return not use(canFrame)
 				end),
 				OnClick = function()
-					GeometryTools.hollow()
+					GeometryTools.frame()
 					refresh()
 				end,
 			}),
@@ -170,13 +173,20 @@ local function GeometryPage(scope: Scope)
 				LayoutOrder = 6,
 				Label = "Direction",
 				Control = Select(scope, {
-					Value = "Y",
+					Value = GeometryTools.getDirection(),
 					Options = {
 						{ Value = "Y", Label = "Up" },
 						{ Value = "X", Label = "Side" },
 						{ Value = "Z", Label = "Back" },
 						{ Value = "Box", Label = "Box" },
 					},
+					OnChange = function(value)
+						if value ~= "X" and value ~= "Y" and value ~= "Z" and value ~= "Box" then
+							return
+						end
+						GeometryTools.setDirection(value)
+						refresh()
+					end,
 				}),
 			}),
 
