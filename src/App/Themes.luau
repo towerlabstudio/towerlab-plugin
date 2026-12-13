@@ -109,3 +109,5 @@ Theme.addTheme("light", make({
 	AccentText = Color3.fromRGB(15, 25, 25),
 	AccentBorder = Color3.fromRGB(22, 107, 96),
 }))
+
+return {}
