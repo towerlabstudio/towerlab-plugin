@@ -18,8 +18,10 @@ local function NumberInput(scope: Scope, props: {
 	OnChange: ((number) -> ())?,
 })
 	local initialValue = props.Value or 0
+	local last = initialValue
+	local box: TextBox
 
-	return scope:New "TextBox" {
+	box = scope:New "TextBox" {
 		Name = "NumberInput",
 		Size = UDim2.fromScale(1, 1),
 
@@ -44,29 +46,32 @@ local function NumberInput(scope: Scope, props: {
 			}),
 		},
 
-		[OnEvent "FocusLost"] = function(input: any)
-			local value = tonumber(input.Text)
+		[OnEvent "FocusLost"] = function()
+			local value = tonumber(box.Text)
 
 			if value == nil then
-				input.Text = tostring(initialValue)
+				box.Text = tostring(last)
 				return
 			end
 
-			if props.Min then
+			if props.Min ~= nil then
 				value = math.max(props.Min, value)
 			end
 
-			if props.Max then
+			if props.Max ~= nil then
 				value = math.min(props.Max, value)
 			end
 
-			input.Text = tostring(value)
+			box.Text = tostring(value)
+			last = value
 
 			if props.OnChange then
 				props.OnChange(value)
 			end
 		end,
 	}
+
+	return box
 end
 
 return NumberInput

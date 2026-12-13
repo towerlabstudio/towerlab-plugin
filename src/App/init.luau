@@ -12,6 +12,7 @@ local LightingPreview = require(script.Modules.Lighting.LightingPreview)
 local SelectionPage = require(script.Pages.SelectionPage)
 local BoxSelect = require(script.Modules.Selection.BoxSelect)
 local GeometryPage = require(script.Pages.GeometryPage)
+local GeometryTools = require(script.Modules.Geometry.GeometryTools)
 
 local Children = Fusion.Children
 
@@ -29,6 +30,7 @@ export type AppHandle = {
 local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 	LightingPreview.start(host)
 	BoxSelect.start(host)
+	GeometryTools.start(host)
 
 	local scope = Fusion.scoped(Fusion)
 	local currentPage = scope:Value("Home")

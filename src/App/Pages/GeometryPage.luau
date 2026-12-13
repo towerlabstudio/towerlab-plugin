@@ -7,20 +7,54 @@ local Layout = require(script.Parent.Parent.Utils.Layout)
 local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
-local LightingPreview = require(script.Parent.Parent.Modules.Lighting.LightingPreview)
 local NumberInput = require(script.Parent.Parent.Components.NumberInput)
+local GeometryTools = require(script.Parent.Parent.Modules.Geometry.GeometryTools)
 
 local Selection = game:GetService("Selection")
 
 local Children = Fusion.Children
-local peek = Fusion.peek
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local ROW_HEIGHT = 32
 
 local function GeometryPage(scope: Scope)
-    local function heading(order: number, text: string)
+	local canHollow = scope:Value(false)
+	local canCut = scope:Value(false)
+	local canNegate = scope:Value(false)
+	local canDistribute = scope:Value(false)
+	local canEditModel = scope:Value(false)
+	local sizeWatch: RBXScriptConnection? = nil
+
+	local function refresh()
+		if sizeWatch ~= nil then
+			sizeWatch:Disconnect()
+			sizeWatch = nil
+		end
+		canHollow:set(GeometryTools.canHollow())
+		canCut:set(GeometryTools.canCut())
+		canNegate:set(GeometryTools.canNegate())
+		canDistribute:set(GeometryTools.canDistribute())
+		canEditModel:set(GeometryTools.canEditModel())
+
+		local part = GeometryTools.getHollowPart()
+		if part ~= nil then
+			sizeWatch = part:GetPropertyChangedSignal("Size"):Connect(function()
+				canHollow:set(GeometryTools.canHollow())
+			end)
+		end
+	end
+
+	table.insert(scope, Selection.SelectionChanged:Connect(refresh))
+	table.insert(scope, function()
+		if sizeWatch ~= nil then
+			sizeWatch:Disconnect()
+			sizeWatch = nil
+		end
+	end)
+	refresh()
+
+	local function heading(order: number, text: string)
 		return scope:New "TextLabel" {
 			Name = "Heading",
 			LayoutOrder = order,
@@ -33,7 +67,8 @@ local function GeometryPage(scope: Scope)
 			TextXAlignment = Enum.TextXAlignment.Left,
 		}
 	end
-    local function slot(order: number, button: Instance)
+
+	local function slot(order: number, button: Instance)
 		return scope:New "Frame" {
 			Name = "Slot",
 			LayoutOrder = order,
@@ -46,53 +81,69 @@ local function GeometryPage(scope: Scope)
 		}
 	end
 
-    return scope:New "Frame" {
+	return scope:New "Frame" {
 		Name = "GeometryPage",
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		[Children] = {
-            Layout.List(scope, { Gap = Theme.Spacing.SM }),
+			Layout.List(scope, { Gap = Theme.Spacing.SM }),
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
-            heading(1, "Hollow / Create Room"),
+			heading(1, "Hollow / Create Room"),
 
-            Button(scope, {
-                LayoutOrder = 2,
-                Text = "Make Hollow",
-                Icon = Icons.BoxModel2,
-                Variant = "Solid",
-                Color = "Primary",
-            }),
+			Button(scope, {
+				LayoutOrder = 2,
+				Text = "Make Hollow",
+				Icon = Icons.BoxModel2,
+				Variant = "Solid",
+				Color = "Primary",
+				Disabled = scope:Computed(function(use)
+					return not use(canHollow)
+				end),
+				OnClick = function()
+					GeometryTools.hollow()
+					refresh()
+				end,
+			}),
 
-            PropertyRow(scope, {
-                LayoutOrder = 3,
-                Label = "Wall thickness",
-                Control = NumberInput(scope, {
-                    Value = 1,
-                    Min = 0.1,
-                    Max = 100,
-                    OnChange = function(value)
-                    end,
-                }),
-            }),
-
-            PropertyRow(scope, {
-				LayoutOrder = 4,
-				Label = "Location",
-				Control = Select(scope, {
-					Value = "Inside",
-					Options = {
-						{ Value = "Inside", Label = "Inside" },
-                        -- { Value = "Center", Label = "Center" }, -- this can cause user confusion and have uneven, 0.5 stud placements
-						{ Value = "Outside", Label = "Outside" },
-					},
+			PropertyRow(scope, {
+				LayoutOrder = 3,
+				Label = "Wall thickness",
+				Control = NumberInput(scope, {
+					Value = GeometryTools.getThickness(),
+					Min = 0.1,
+					Max = 100,
+					OnChange = function(value)
+						GeometryTools.setThickness(value)
+						refresh()
+					end,
 				}),
 			}),
 
-            heading(5, "Cut into part"),
+			PropertyRow(scope, {
+				LayoutOrder = 4,
+				Label = "Location",
+				Control = Select(scope, {
+					Value = GeometryTools.getLocation(),
+					Options = {
+						{ Value = "Inside", Label = "Inside" },
+						-- { Value = "Center", Label = "Center" }, -- uneven 0.5 stud walls
+						{ Value = "Outside", Label = "Outside" },
+					},
+					OnChange = function(value)
+						if value ~= "Inside" and value ~= "Outside" then
+							return
+						end
+						GeometryTools.setLocation(value)
+						refresh()
+					end,
+				}),
+			}),
 
-            scope:New "Frame" {
+			heading(5, "Cut into part"),
+
+			scope:New "Frame" {
 				Name = "CutActions",
 				LayoutOrder = 6,
 				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
@@ -105,6 +156,13 @@ local function GeometryPage(scope: Scope)
 						Variant = "Solid",
 						Color = "Primary",
 						Fill = true,
+						Disabled = scope:Computed(function(use)
+							return not use(canCut)
+						end),
+						OnClick = function()
+							GeometryTools.cut()
+							refresh()
+						end,
 					})),
 					slot(2, Button(scope, {
 						Text = "Negate",
@@ -112,36 +170,38 @@ local function GeometryPage(scope: Scope)
 						Variant = "Solid",
 						Color = "Surface",
 						Fill = true,
+						Disabled = scope:Computed(function(use)
+							return not use(canNegate)
+						end),
+						OnClick = function()
+							GeometryTools.negate()
+							refresh()
+						end,
 					})),
 				},
 			},
 
-            -- this advanced option will be moved to settings later
-            --[[PropertyRow(scope, {
-				LayoutOrder = 7,
-				Label = "Direction",
-				Control = Select(scope, {
-					Value = "Vertical",
-					Options = {
-						{ Value = "Vertical", Label = "Vertical" },
-						{ Value = "Horizontal", Label = "Horizontal" },
-					},
-				}),
-			}),]]
+			-- Direction (vertical / horizontal) moves to settings later.
+			heading(8, "Distribute evenly between parts"),
 
-            heading(8, "Distribute evenly between parts"),
+			Button(scope, {
+				LayoutOrder = 9,
+				Text = "Distribute",
+				Icon = Icons.LayoutDistributeVertical,
+				Variant = "Solid",
+				Color = "Primary",
+				Disabled = scope:Computed(function(use)
+					return not use(canDistribute)
+				end),
+				OnClick = function()
+					GeometryTools.distribute()
+					refresh()
+				end,
+			}),
 
-            Button(scope, {
-                LayoutOrder = 9,
-                Text = "Distribute",
-                Icon = Icons.LayoutDistributeVertical,
-                Variant = "Solid",
-                Color = "Primary",
-            }),
+			heading(10, "Set Model Origin"),
 
-            heading(10, "Set Model Origin"),
-
-            scope:New "Frame" {
+			scope:New "Frame" {
 				Name = "ModelActions",
 				LayoutOrder = 11,
 				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
@@ -150,23 +210,34 @@ local function GeometryPage(scope: Scope)
 					Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.SM, VAlign = "Center" }),
 					slot(1, Button(scope, {
 						Text = "Recenter Origin",
-						--Icon = Icons.LayersDifference,
 						Variant = "Solid",
 						Color = "Primary",
 						Fill = true,
+						Disabled = scope:Computed(function(use)
+							return not use(canEditModel)
+						end),
+						OnClick = function()
+							GeometryTools.recenterOrigin()
+							refresh()
+						end,
 					})),
 					slot(2, Button(scope, {
 						Text = "Parts to Origin",
-						--Icon = Icons.BoxMargin,
 						Variant = "Solid",
 						Color = "Surface",
 						Fill = true,
+						Disabled = scope:Computed(function(use)
+							return not use(canEditModel)
+						end),
+						OnClick = function()
+							GeometryTools.partsToOrigin()
+							refresh()
+						end,
 					})),
 				},
 			},
-
-        }
-    }
+		},
+	}
 end
 
 return GeometryPage

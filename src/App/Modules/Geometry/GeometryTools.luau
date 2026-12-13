@@ -1,0 +1,795 @@
+--!strict
+-- Hollow, cut, distribute, and model-origin tools for the Geometry page.
+-- Hollow turns one part into a six-part room. Cut subtracts negates into
+-- side-by-side pieces so climbing faces are not split into stacked parts.
+
+local ChangeHistoryService = game:GetService("ChangeHistoryService")
+local Selection = game:GetService("Selection")
+
+local GeometryTools = {}
+
+local MIN_SIZE = 0.001
+local MIN_MOVE = 1e-4
+-- Shared faces land on the same coordinate. This only absorbs float error,
+-- not a real gap, so a thin cut is not welded back together.
+local EPS = 1e-4
+local SIGNS = { -1, 1 }
+
+export type HollowLocation = "Inside" | "Outside"
+
+type Piece = {
+	center: Vector3,
+	size: Vector3,
+}
+
+type Span = {
+	lo: number,
+	hi: number,
+}
+
+type Aabb = {
+	lo: { number },
+	hi: { number },
+}
+
+local pluginRef: Plugin? = nil
+local started = false
+local wallThickness = 1
+local hollowLocation: HollowLocation = "Inside"
+
+-- One undo step for everything action touches, including Selection:Set.
+-- Nothing is edited unless a recording is actually open. A failure cancels
+-- that recording so Studio cannot keep a broken history session.
+-- Return nil or false to cancel. Any other return commits.
+local function withRecording(name: string, display: string, action: () -> any): any
+	local recordingId = ChangeHistoryService:TryBeginRecording(name, display)
+	if recordingId == nil or recordingId == "" then
+		warn("TowerLab: " .. display .. " was not recorded, so nothing was changed")
+		return nil
+	end
+
+	local ok, result = pcall(action)
+	local committed = ok and result ~= nil and result ~= false
+	ChangeHistoryService:FinishRecording(
+		recordingId,
+		if committed then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
+	)
+
+	if not ok then
+		warn("TowerLab: " .. display .. " failed - " .. tostring(result))
+		return nil
+	end
+	if not committed then
+		return nil
+	end
+	return result
+end
+
+local function sameSelection(instances: { Instance }): boolean
+	local current = Selection:Get()
+	if #current ~= #instances then
+		return false
+	end
+	local have: { [Instance]: boolean } = {}
+	for _, inst in ipairs(current) do
+		have[inst] = true
+	end
+	for _, inst in ipairs(instances) do
+		if not have[inst] then
+			return false
+		end
+	end
+	return true
+end
+
+local function selectInstances(instances: { any })
+	Selection:Set(instances)
+end
+
+local function selectedSinglePart(): BasePart?
+	local selected = Selection:Get()
+	if #selected ~= 1 then
+		return nil
+	end
+	local inst = selected[1]
+	if inst:IsA("BasePart") and not inst:IsA("NegateOperation") then
+		return inst
+	end
+	return nil
+end
+
+local function selectedBaseParts(): { BasePart }
+	local list: { BasePart } = {}
+	for _, inst in ipairs(Selection:Get()) do
+		if inst:IsA("BasePart") then
+			table.insert(list, inst)
+		end
+	end
+	return list
+end
+
+local function selectedModel(): Model?
+	local selected = Selection:Get()
+	if #selected ~= 1 then
+		return nil
+	end
+	local inst = selected[1]
+	if inst:IsA("Model") and inst:FindFirstChildWhichIsA("BasePart", true) ~= nil then
+		return inst
+	end
+	return nil
+end
+
+-- One solid part plus at least one negate. Anything else in the selection is refused.
+local function selectedCutOperands(): (BasePart?, { BasePart })
+	local source: BasePart? = nil
+	local sources = 0
+	local negates: { BasePart } = {}
+	for _, inst in ipairs(Selection:Get()) do
+		if inst:IsA("NegateOperation") then
+			table.insert(negates, inst)
+		elseif inst:IsA("BasePart") then
+			sources += 1
+			source = inst
+		else
+			return nil, {}
+		end
+	end
+	if sources ~= 1 or source == nil or #negates == 0 then
+		return nil, {}
+	end
+	return source, negates
+end
+
+local function shellPieces(outer: Vector3, thickness: number): { Piece }
+	local hx, hy, hz = outer.X, outer.Y, outer.Z
+	local t = thickness
+	local spanX = (hx - t) * 2
+	local spanZ = (hz - t) * 2
+	local fullY = hy * 2
+	local fullZ = hz * 2
+	-- Local X walls own every corner. Z walls fill the gaps. Floor and ceiling
+	-- sit in the middle, so edges meet without the six parts overlapping.
+	return {
+		{ center = Vector3.new(-hx + t * 0.5, 0, 0), size = Vector3.new(t, fullY, fullZ) },
+		{ center = Vector3.new(hx - t * 0.5, 0, 0), size = Vector3.new(t, fullY, fullZ) },
+		{ center = Vector3.new(0, 0, -hz + t * 0.5), size = Vector3.new(spanX, fullY, t) },
+		{ center = Vector3.new(0, 0, hz - t * 0.5), size = Vector3.new(spanX, fullY, t) },
+		{ center = Vector3.new(0, -hy + t * 0.5, 0), size = Vector3.new(spanX, t, spanZ) },
+		{ center = Vector3.new(0, hy - t * 0.5, 0), size = Vector3.new(spanX, t, spanZ) },
+	}
+end
+
+local function hollowPieces(part: BasePart): { Piece }?
+	local thickness = wallThickness
+	if thickness ~= thickness or thickness < MIN_SIZE then
+		return nil
+	end
+	local half = part.Size * 0.5
+	if half.X ~= half.X or half.Y ~= half.Y or half.Z ~= half.Z then
+		return nil
+	end
+	local outer = half
+	if hollowLocation == "Outside" then
+		outer = half + Vector3.new(thickness, thickness, thickness)
+	else
+		local limit = thickness + MIN_SIZE * 0.5
+		if half.X < limit or half.Y < limit or half.Z < limit then
+			return nil
+		end
+	end
+	return shellPieces(outer, thickness)
+end
+
+local function replaceWithPieces(source: BasePart, pieces: { Piece }, extras: { BasePart }): { BasePart }?
+	for _, piece in ipairs(pieces) do
+		if piece.size.X < MIN_SIZE or piece.size.Y < MIN_SIZE or piece.size.Z < MIN_SIZE then
+			return nil
+		end
+	end
+
+	local parent: Instance? = source.Parent
+	for _, extra in ipairs(extras) do
+		if parent ~= nil and (parent == extra or parent:IsDescendantOf(extra)) then
+			parent = extra.Parent
+		end
+	end
+	if parent == nil then
+		return nil
+	end
+
+	-- Clone refuses a part that is not Archivable. Toggle it only for the
+	-- copy, and only inside the recording, so undo puts it back.
+	local restoreArchivable = not source.Archivable
+	if restoreArchivable then
+		source.Archivable = true
+	end
+
+	local created: { BasePart } = {}
+	local base = source.CFrame
+	for _, piece in ipairs(pieces) do
+		local clone = source:Clone()
+		if clone == nil or not clone:IsA("BasePart") then
+			return nil
+		end
+		-- Parent before Size and CFrame. History records property changes
+		-- only after the instance is in the place, so redo keeps the new geometry.
+		clone.Parent = parent
+		clone.Size = piece.size
+		clone.CFrame = base * CFrame.new(piece.center)
+		table.insert(created, clone)
+	end
+
+	if restoreArchivable and source.Parent ~= nil then
+		source.Archivable = false
+	end
+
+	local removeAfter: { Instance } = {}
+	for _, extra in ipairs(extras) do
+		if extra ~= source and extra.Parent ~= nil and not extra:IsDescendantOf(source) then
+			table.insert(removeAfter, extra)
+		end
+	end
+
+	if source.Parent ~= nil then
+		source:Destroy()
+	end
+	for _, extra in ipairs(removeAfter) do
+		if extra.Parent ~= nil then
+			extra:Destroy()
+		end
+	end
+	return created
+end
+
+local function boundsOf(part: BasePart, space: CFrame): Aabb
+	local half = part.Size * 0.5
+	local lo = { math.huge, math.huge, math.huge }
+	local hi = { -math.huge, -math.huge, -math.huge }
+	for _, sx in ipairs(SIGNS) do
+		for _, sy in ipairs(SIGNS) do
+			for _, sz in ipairs(SIGNS) do
+				local world = part.CFrame:PointToWorldSpace(Vector3.new(sx * half.X, sy * half.Y, sz * half.Z))
+				local localPoint = space:PointToObjectSpace(world)
+				local comps = { localPoint.X, localPoint.Y, localPoint.Z }
+				for index = 1, 3 do
+					lo[index] = math.min(lo[index], comps[index])
+					hi[index] = math.max(hi[index], comps[index])
+				end
+			end
+		end
+	end
+	return { lo = lo, hi = hi }
+end
+
+-- Height is the part axis closest to world up. Pieces keep that span wherever
+-- the cut does not remove it, and sit beside each other on the other two axes.
+local function axisOrder(cf: CFrame): (number, number, number)
+	local score = {
+		math.abs(cf.RightVector.Y),
+		math.abs(cf.UpVector.Y),
+		math.abs(cf.LookVector.Y),
+	}
+	local height = 2
+	local best = score[2]
+	if score[1] > best then
+		height = 1
+		best = score[1]
+	end
+	if score[3] > best then
+		height = 3
+	end
+	if height == 1 then
+		return 2, 3, 1
+	elseif height == 3 then
+		return 1, 2, 3
+	end
+	return 1, 3, 2
+end
+
+local function addPlane(planes: { number }, value: number)
+	for _, existing in ipairs(planes) do
+		if math.abs(existing - value) <= EPS then
+			return
+		end
+	end
+	table.insert(planes, value)
+end
+
+local function snapPlane(planes: { number }, value: number): number
+	for _, plane in ipairs(planes) do
+		if math.abs(plane - value) <= EPS then
+			return plane
+		end
+	end
+	return value
+end
+
+local function subtractSpan(spans: { Span }, cutLo: number, cutHi: number): { Span }
+	local nextSpans: { Span } = {}
+	for _, span in ipairs(spans) do
+		if cutHi <= span.lo + EPS or cutLo >= span.hi - EPS then
+			table.insert(nextSpans, span)
+		else
+			if cutLo > span.lo + EPS then
+				table.insert(nextSpans, { lo = span.lo, hi = math.min(cutLo, span.hi) })
+			end
+			if cutHi < span.hi - EPS then
+				table.insert(nextSpans, { lo = math.max(cutHi, span.lo), hi = span.hi })
+			end
+		end
+	end
+	return nextSpans
+end
+
+local function normalizeSpans(spans: { Span }): { Span }
+	table.sort(spans, function(a, b)
+		return a.lo < b.lo
+	end)
+	local result: { Span } = {}
+	for _, span in ipairs(spans) do
+		if span.hi - span.lo <= EPS then
+			continue
+		end
+		local last = result[#result]
+		if last ~= nil and span.lo <= last.hi + EPS then
+			last.hi = math.max(last.hi, span.hi)
+		else
+			table.insert(result, { lo = span.lo, hi = span.hi })
+		end
+	end
+	return result
+end
+
+local function intervalsContain(outerLo: number, outerHi: number, innerLo: number, innerHi: number): boolean
+	return innerLo >= outerLo - EPS and innerHi <= outerHi + EPS
+end
+
+local function aligned(a: Aabb, b: Aabb, axis: number): boolean
+	for index = 1, 3 do
+		if index ~= axis then
+			if math.abs(a.lo[index] - b.lo[index]) > EPS or math.abs(a.hi[index] - b.hi[index]) > EPS then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+local function abuts(a: Aabb, b: Aabb, axis: number): boolean
+	return math.abs(a.hi[axis] - b.lo[axis]) <= EPS or math.abs(b.hi[axis] - a.lo[axis]) <= EPS
+end
+
+local function copyAabb(box: Aabb): Aabb
+	return {
+		lo = { box.lo[1], box.lo[2], box.lo[3] },
+		hi = { box.hi[1], box.hi[2], box.hi[3] },
+	}
+end
+
+local function mergeOnce(boxes: { Aabb }, axis: number): ({ Aabb }, boolean)
+	local used: { [number]: boolean } = {}
+	local result: { Aabb } = {}
+	local merged = false
+	for i, box in ipairs(boxes) do
+		if used[i] then
+			continue
+		end
+		used[i] = true
+		local current = copyAabb(box)
+		local grew = true
+		while grew do
+			grew = false
+			for j, other in ipairs(boxes) do
+				if used[j] or not aligned(current, other, axis) or not abuts(current, other, axis) then
+					continue
+				end
+				current.lo[axis] = math.min(current.lo[axis], other.lo[axis])
+				current.hi[axis] = math.max(current.hi[axis], other.hi[axis])
+				used[j] = true
+				grew = true
+				merged = true
+			end
+		end
+		table.insert(result, current)
+	end
+	return result, merged
+end
+
+local function mergeAll(boxes: { Aabb }, axes: { number }): { Aabb }
+	local current = boxes
+	for _ = 1, 8 do
+		local changed = false
+		for _, axis in ipairs(axes) do
+			local nextBoxes, did = mergeOnce(current, axis)
+			current = nextBoxes
+			changed = changed or did
+		end
+		if not changed then
+			break
+		end
+	end
+	return current
+end
+
+local function pieceFromAabb(box: Aabb): Piece?
+	local size = {
+		box.hi[1] - box.lo[1],
+		box.hi[2] - box.lo[2],
+		box.hi[3] - box.lo[3],
+	}
+	if size[1] < MIN_SIZE or size[2] < MIN_SIZE or size[3] < MIN_SIZE then
+		return nil
+	end
+	return {
+		center = Vector3.new(
+			(box.lo[1] + box.hi[1]) * 0.5,
+			(box.lo[2] + box.hi[2]) * 0.5,
+			(box.lo[3] + box.hi[3]) * 0.5
+		),
+		size = Vector3.new(size[1], size[2], size[3]),
+	}
+end
+
+local function aabbVolume(box: Aabb): number
+	return (box.hi[1] - box.lo[1]) * (box.hi[2] - box.lo[2]) * (box.hi[3] - box.lo[3])
+end
+
+-- nil pieces means the negates remove nothing. An empty list means the part is gone.
+local function planCut(): (BasePart?, { BasePart }, { Piece }?)
+	local source, negates = selectedCutOperands()
+	if source == nil then
+		return nil, {}, nil
+	end
+
+	local halfV = source.Size * 0.5
+	local half = { halfV.X, halfV.Y, halfV.Z }
+	local originalVolume = source.Size.X * source.Size.Y * source.Size.Z
+	if originalVolume <= MIN_SIZE then
+		return nil, {}, nil
+	end
+
+	local overlapping: { BasePart } = {}
+	local cuts: { Aabb } = {}
+	for _, negate in ipairs(negates) do
+		local bounds = boundsOf(negate, source.CFrame)
+		local hits = true
+		for index = 1, 3 do
+			bounds.lo[index] = math.max(bounds.lo[index], -half[index])
+			bounds.hi[index] = math.min(bounds.hi[index], half[index])
+			if bounds.hi[index] - bounds.lo[index] <= EPS then
+				hits = false
+				break
+			end
+		end
+		if hits then
+			table.insert(overlapping, negate)
+			table.insert(cuts, bounds)
+		end
+	end
+	if #cuts == 0 then
+		return nil, {}, nil
+	end
+
+	local sideA, sideB, height = axisOrder(source.CFrame)
+	local aPlanes = { -half[sideA], half[sideA] }
+	local bPlanes = { -half[sideB], half[sideB] }
+	for _, cut in ipairs(cuts) do
+		addPlane(aPlanes, cut.lo[sideA])
+		addPlane(aPlanes, cut.hi[sideA])
+		addPlane(bPlanes, cut.lo[sideB])
+		addPlane(bPlanes, cut.hi[sideB])
+	end
+	table.sort(aPlanes)
+	table.sort(bPlanes)
+	for _, cut in ipairs(cuts) do
+		cut.lo[sideA] = snapPlane(aPlanes, cut.lo[sideA])
+		cut.hi[sideA] = snapPlane(aPlanes, cut.hi[sideA])
+		cut.lo[sideB] = snapPlane(bPlanes, cut.lo[sideB])
+		cut.hi[sideB] = snapPlane(bPlanes, cut.hi[sideB])
+	end
+
+	local boxes: { Aabb } = {}
+	for aIndex = 1, #aPlanes - 1 do
+		local a0 = aPlanes[aIndex]
+		local a1 = aPlanes[aIndex + 1]
+		if a1 - a0 <= EPS then
+			continue
+		end
+		for bIndex = 1, #bPlanes - 1 do
+			local b0 = bPlanes[bIndex]
+			local b1 = bPlanes[bIndex + 1]
+			if b1 - b0 <= EPS then
+				continue
+			end
+			local spans: { Span } = { { lo = -half[height], hi = half[height] } }
+			for _, cut in ipairs(cuts) do
+				if
+					intervalsContain(cut.lo[sideA], cut.hi[sideA], a0, a1)
+					and intervalsContain(cut.lo[sideB], cut.hi[sideB], b0, b1)
+				then
+					spans = subtractSpan(spans, cut.lo[height], cut.hi[height])
+				end
+			end
+			for _, span in ipairs(normalizeSpans(spans)) do
+				local lo = { 0, 0, 0 }
+				local hi = { 0, 0, 0 }
+				lo[sideA] = a0
+				hi[sideA] = a1
+				lo[sideB] = b0
+				hi[sideB] = b1
+				lo[height] = span.lo
+				hi[height] = span.hi
+				table.insert(boxes, { lo = lo, hi = hi })
+			end
+		end
+	end
+
+	boxes = mergeAll(boxes, { sideB, sideA, height })
+
+	local newVolume = 0
+	local pieces: { Piece } = {}
+	for _, box in ipairs(boxes) do
+		newVolume += aabbVolume(box)
+		local piece = pieceFromAabb(box)
+		if piece ~= nil then
+			table.insert(pieces, piece)
+		end
+	end
+	if originalVolume - newVolume <= 1e-4 then
+		return nil, {}, nil
+	end
+	return source, overlapping, pieces
+end
+
+local function negatableParts(): { BasePart }
+	local list: { BasePart } = {}
+	for _, inst in ipairs(Selection:Get()) do
+		if inst:IsA("BasePart") and not inst:IsA("NegateOperation") then
+			table.insert(list, inst)
+		end
+	end
+	return list
+end
+
+function GeometryTools.start(host: Plugin)
+	if started then
+		return
+	end
+	started = true
+	pluginRef = host
+end
+
+function GeometryTools.getThickness(): number
+	return wallThickness
+end
+
+function GeometryTools.setThickness(thickness: number)
+	if typeof(thickness) ~= "number" or thickness ~= thickness or thickness < MIN_SIZE then
+		return
+	end
+	wallThickness = thickness
+end
+
+function GeometryTools.getLocation(): HollowLocation
+	return hollowLocation
+end
+
+function GeometryTools.setLocation(location: HollowLocation)
+	if location ~= "Inside" and location ~= "Outside" then
+		return
+	end
+	hollowLocation = location
+end
+
+function GeometryTools.getHollowPart(): BasePart?
+	return selectedSinglePart()
+end
+
+function GeometryTools.canHollow(): boolean
+	local part = selectedSinglePart()
+	return part ~= nil and hollowPieces(part) ~= nil
+end
+
+function GeometryTools.hollow()
+	local part = selectedSinglePart()
+	if part == nil then
+		return
+	end
+	local pieces = hollowPieces(part)
+	if pieces == nil then
+		return
+	end
+	if part.Parent == nil then
+		return
+	end
+	withRecording("MakeHollow", "Make Hollow", function()
+		local created = replaceWithPieces(part, pieces :: { Piece }, {})
+		if created == nil then
+			return nil
+		end
+		-- Same undo step as the delete: redo selects the walls, undo selects the original part.
+		selectInstances(created)
+		return created
+	end)
+end
+
+function GeometryTools.canCut(): boolean
+	local source, negates = selectedCutOperands()
+	return source ~= nil and #negates > 0
+end
+
+function GeometryTools.cut()
+	local source, negates, pieces = planCut()
+	if source == nil or pieces == nil then
+		return
+	end
+	if source.Parent == nil then
+		return
+	end
+	withRecording("CutPart", "Cut", function()
+		local created = replaceWithPieces(source, pieces :: { Piece }, negates)
+		if created == nil then
+			return nil
+		end
+		selectInstances(created)
+		return created
+	end)
+end
+
+function GeometryTools.canNegate(): boolean
+	return #negatableParts() > 0
+end
+
+function GeometryTools.negate()
+	local plugin = pluginRef
+	if plugin == nil then
+		return
+	end
+	local list = negatableParts()
+	if #list == 0 then
+		return
+	end
+	local ok, results = pcall(function()
+		return (plugin :: any):Negate(list)
+	end)
+	if not ok then
+		warn("TowerLab: Negate failed - " .. tostring(results))
+		return
+	end
+	-- Negate records its own undo step. Select only when Studio did not.
+	local instances: { Instance } = {}
+	if typeof(results) == "Instance" then
+		table.insert(instances, results)
+	elseif typeof(results) == "table" then
+		for _, inst in ipairs(results) do
+			if typeof(inst) == "Instance" then
+				table.insert(instances, inst)
+			end
+		end
+	end
+	if #instances > 0 and not sameSelection(instances) then
+		Selection:Set(instances)
+	end
+end
+
+function GeometryTools.canDistribute(): boolean
+	return #selectedBaseParts() >= 3
+end
+
+function GeometryTools.distribute()
+	local parts = selectedBaseParts()
+	if #parts < 3 then
+		return
+	end
+
+	local first: BasePart? = nil
+	local second: BasePart? = nil
+	local best = -1
+	for i = 1, #parts do
+		for j = i + 1, #parts do
+			local distance = (parts[i].Position - parts[j].Position).Magnitude
+			if distance > best then
+				best = distance
+				first = parts[i]
+				second = parts[j]
+			end
+		end
+	end
+	if first == nil or second == nil or best <= MIN_SIZE then
+		return
+	end
+
+	local origin = first.Position
+	local offset = second.Position - origin
+	local direction = offset.Unit
+	local length = offset.Magnitude
+	local middles: { { part: BasePart, along: number, index: number } } = {}
+	for index, part in ipairs(parts) do
+		if part ~= first and part ~= second then
+			table.insert(middles, {
+				part = part,
+				along = (part.Position - origin):Dot(direction),
+				index = index,
+			})
+		end
+	end
+	table.sort(middles, function(a, b)
+		if a.along ~= b.along then
+			return a.along < b.along
+		end
+		return a.index < b.index
+	end)
+
+	local moves: { { part: BasePart, delta: Vector3 } } = {}
+	local count = #parts
+	for slot, entry in ipairs(middles) do
+		local target = origin + direction * ((slot / (count - 1)) * length)
+		local delta = target - entry.part.Position
+		if delta.Magnitude > MIN_MOVE then
+			table.insert(moves, { part = entry.part, delta = delta })
+		end
+	end
+	if #moves == 0 then
+		return
+	end
+
+	withRecording("DistributeParts", "Distribute", function()
+		for _, move in ipairs(moves) do
+			if move.part.Parent == nil then
+				return nil
+			end
+			move.part.CFrame = move.part.CFrame + move.delta
+		end
+		return true
+	end)
+end
+
+function GeometryTools.canEditModel(): boolean
+	return selectedModel() ~= nil
+end
+
+local function modelShift(model: Model): Vector3?
+	local pivot = model:GetPivot()
+	local bounds = model:GetBoundingBox()
+	local delta = pivot.Position - bounds.Position
+	if delta.Magnitude <= MIN_MOVE then
+		return nil
+	end
+	return delta
+end
+
+function GeometryTools.recenterOrigin()
+	local model = selectedModel()
+	if model == nil or modelShift(model) == nil then
+		return
+	end
+	withRecording("RecenterOrigin", "Recenter Origin", function()
+		if model.Parent == nil or modelShift(model) == nil then
+			return nil
+		end
+		local pivot = model:GetPivot()
+		local bounds = model:GetBoundingBox()
+		model.WorldPivot = CFrame.new(bounds.Position) * (pivot - pivot.Position)
+		return true
+	end)
+end
+
+function GeometryTools.partsToOrigin()
+	local model = selectedModel()
+	if model == nil or modelShift(model) == nil then
+		return
+	end
+	withRecording("PartsToOrigin", "Parts to Origin", function()
+		local delta = if model.Parent ~= nil then modelShift(model) else nil
+		if delta == nil then
+			return nil
+		end
+		local pivot = model:GetPivot()
+		model:TranslateBy(delta)
+		model.WorldPivot = pivot
+		return true
+	end)
+end
+
+return GeometryTools
