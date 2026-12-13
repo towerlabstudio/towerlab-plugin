@@ -101,12 +101,18 @@ local Dark = {
 
 local Light = {
 	Colors = {
-		Background = Color3.fromRGB(246, 247, 249),
-		Text = Color3.fromRGB(32, 36, 44),
-		Surface = Color3.fromRGB(255, 255, 255),
-		Muted = Color3.fromRGB(102, 112, 133),
-		Disabled = Color3.fromRGB(160, 167, 179),
-		Border = Color3.fromRGB(226, 229, 235),
+		-- Layout
+		-- yo apparently light mode studio doesnt even HAVE the definition of "background", light mode ui just matches surface and background sobbb
+		Background = Color3.fromRGB(255, 255, 255), -- Midlight (used to be 218, 219, 222)
+		Surface = Color3.fromRGB(255, 255, 255), -- MainBackground
+
+		-- Content
+		Text = Color3.fromRGB(32, 32, 32), -- Custom near-black
+		Muted = Color3.fromRGB(106, 111, 129), -- DimmedText
+		Disabled = Color3.fromRGB(188, 190, 200), -- ScriptInformation
+		Border = Color3.fromRGB(213, 215, 221), -- FilterButtonBorderAlt
+
+		-- Brand
 		Accent = Color3.fromRGB(45, 212, 191),
 		AccentText = Color3.fromRGB(15, 35, 33),
 		AccentBorder = Color3.fromRGB(20, 152, 137),
