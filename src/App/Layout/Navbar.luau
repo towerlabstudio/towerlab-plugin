@@ -27,7 +27,7 @@ local function Navbar(scope: Scope, props: {
 })
 	-- 0 on the home page ("TowerLab"), 1 on every other page ("Home").
 	local away = scope:Tween(scope:Computed(function(use)
-		return if use(props.CurrentPage) == "Home" then 0 else 1
+		return if use(props.CurrentPage) == "home" then 0 else 1
 	end), FADE)
 
 	local function title(text: string, transparency: Fusion.UsedAs<number>)
