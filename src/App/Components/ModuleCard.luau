@@ -88,6 +88,10 @@ local function ModuleCard(scope: Scope, props: {
 				HAlign = "Center",
 				VAlign = "Center",
 			}),
+			Style.Stroke(scope, {
+				Color = Theme.Colors.Border,
+				Thickness = Theme.Dimensions.Stroke,
+			}),
 			scope:New "ImageLabel" {
 				LayoutOrder = 1,
 				Image = props.Icon,
