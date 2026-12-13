@@ -47,6 +47,11 @@ if DEBUG then
 	exportButton.Click:Connect(function()
 		exportGui(app.Root)
 	end)
+	local testButton = toolbar:CreateButton("TowerLab.test", "Export TowerLab's UI", Icons.Logo, "DOCSTEST")
+	testButton.Click:Connect(function()
+		plugin:OpenWikiPage("en-us/api-reference/class/Part")
+		--plugin:OpenWikiPage("dashboard/creations")
+	end)
 end
 
 -- cleanup
