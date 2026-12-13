@@ -28,9 +28,9 @@ local function ModuleCard(scope: Scope, props: {
 
 	local background = scope:Spring(scope:Computed(function(use)
 		if use(disabled) then
-			return Theme.Colors.AccentBorder
+			return use(Theme.Colors.AccentBorder)
 		end
-		local color = Theme.Colors.Surface
+		local color = use(Theme.Colors.Surface)
 		if use(selected) then
 			color = Theme.shade(color, Theme.ColorModifiers.Surface.Selected)
 		end
@@ -43,7 +43,7 @@ local function ModuleCard(scope: Scope, props: {
 	end), SPRING_SPEED, 1)
 
 	local textColor = scope:Computed(function(use)
-		return if use(disabled) then Theme.Colors.Disabled else Theme.Colors.Text
+		return if use(disabled) then use(Theme.Colors.Disabled) else use(Theme.Colors.Text)
 	end)
 
 	return scope:New "TextButton" {
@@ -92,7 +92,7 @@ local function ModuleCard(scope: Scope, props: {
 				LayoutOrder = 1,
 				Image = props.Icon,
 				ImageColor3 = scope:Computed(function(use)
-					return if use(disabled) then Theme.Colors.Disabled else Color3.new(1, 1, 1)
+					return if use(disabled) then use(Theme.Colors.Disabled) else Color3.new(1, 1, 1)
 				end),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,

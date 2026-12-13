@@ -10,6 +10,7 @@ Home is a grid of module cards. Each card opens a tool page. Going back is a cli
 | `lcp` | Lighting Preview | Apply a lighting-changer module, revert it, or export one |
 | `bs` | Box Selector | Select parts that sit inside a box built from the selection |
 | `gt` | Geometry Tools | Cut, negate, frame, hollow, distribute, and move a model's origin |
+| `settings` | — | Opened from the header. Theme is Auto, Light, or Dark |
 
 `PropertiesPage` exists and is not mounted.
 
@@ -135,7 +136,7 @@ ChangeHistoryService:FinishRecording(recordingId, if ok and result ~= nil and re
 
 `Selection:Set` belongs inside that recording so undo restores the previous selection too. Clone a part, parent it, then set `Size` and `CFrame`. History only records property changes after the instance is in the place. If a recording is already open, `PlaceStore` joins it instead of starting a second one.
 
-Plugin preferences that are not part of the place use `plugin:GetSetting` / `plugin:SetSetting` (`TowerLab_BoxSelect_Mode`, `TowerLab_LightingApplyMode`, and the matching inside-test key).
+Plugin preferences that are not part of the place go through `PluginConfig`. It stores one JSON document under the plugin setting `TowerLab`, with `version` for later migrations. Theme, box-select mode, and lighting apply mode live there. `Theme.Colors` are Fusion values. Bind them directly on instances. Inside a `Computed`, read them with `use` so Auto can repaint when the Studio theme changes.
 
 ## Tools
 

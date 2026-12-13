@@ -24,11 +24,11 @@ local function Checkbox(scope: Scope, props: {
 	end), 64)
 
 	local backgroundColor = scope:Computed(function(use)
-		return Theme.Colors.Surface:Lerp(Theme.Colors.Accent, use(progress))
+		return use(Theme.Colors.Surface):Lerp(use(Theme.Colors.Accent), use(progress))
 	end)
 
 	local borderColor = scope:Computed(function(use)
-		return Theme.Colors.Border:Lerp(Theme.Colors.Accent, use(progress))
+		return use(Theme.Colors.Border):Lerp(use(Theme.Colors.Accent), use(progress))
 	end)
 
 	return scope:New "TextButton" {

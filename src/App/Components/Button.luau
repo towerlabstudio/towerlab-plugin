@@ -56,6 +56,7 @@ local SIZES: { [string]: Metrics } = {
 }
 
 local function paint(
+	use: Fusion.Use,
 	variant: string,
 	tone: string,
 	isDisabled: boolean,
@@ -63,19 +64,23 @@ local function paint(
 	isPressed: boolean,
 	isHovered: boolean
 ): Paint
+	local function color(source: Fusion.Value<Color3>): Color3
+		return use(source)
+	end
+
 	if isDisabled then
 		return {
-			Background = if tone == "Primary" then Theme.Colors.AccentBorder else Theme.Colors.Surface,
+			Background = if tone == "Primary" then color(Theme.Colors.AccentBorder) else color(Theme.Colors.Surface),
 			BackgroundTransparency = if variant == "Solid" then 0 else 1,
-			Text = if tone == "Primary" then Theme.Colors.AccentText else Theme.Colors.Disabled,
+			Text = if tone == "Primary" then color(Theme.Colors.AccentText) else color(Theme.Colors.Disabled),
 			Border = if variant == "Outline" and tone == "Primary"
-				then Theme.Colors.Disabled
-				else Theme.Colors.Border,
+				then color(Theme.Colors.Disabled)
+				else color(Theme.Colors.Border),
 		}
 	end
 
 	if variant == "Solid" and tone == "Primary" then
-		local background = Theme.Colors.Accent
+		local background = color(Theme.Colors.Accent)
 		if isSelected then
 			background = Theme.shade(background, Theme.ColorModifiers.Accent.Selected)
 		end
@@ -87,13 +92,13 @@ local function paint(
 		return {
 			Background = background,
 			BackgroundTransparency = 0,
-			Text = Theme.Colors.AccentText,
+			Text = color(Theme.Colors.AccentText),
 			Border = background,
 		}
 	end
 
 	if variant == "Solid" then
-		local background = Theme.Colors.Surface
+		local background = color(Theme.Colors.Surface)
 		if isSelected then
 			background = Theme.shade(background, Theme.ColorModifiers.Surface.Selected)
 		end
@@ -105,15 +110,15 @@ local function paint(
 		return {
 			Background = background,
 			BackgroundTransparency = 0,
-			Text = Theme.Colors.Text,
-			Border = if isSelected then Theme.Colors.AccentBorder else Theme.Colors.Border,
+			Text = color(Theme.Colors.Text),
+			Border = if isSelected then color(Theme.Colors.AccentBorder) else color(Theme.Colors.Border),
 		}
 	end
 
 	local primary = tone == "Primary"
-	local background = if primary then Theme.Colors.Accent else Theme.Colors.Surface
-	local text = if primary then Theme.Colors.Accent else Theme.Colors.Text
-	local border = if primary then Theme.Colors.AccentBorder else Theme.Colors.Border
+	local background = if primary then color(Theme.Colors.Accent) else color(Theme.Colors.Surface)
+	local text = if primary then color(Theme.Colors.Accent) else color(Theme.Colors.Text)
+	local border = if primary then color(Theme.Colors.AccentBorder) else color(Theme.Colors.Border)
 	local transparency = 1
 	local accentTransparency = Theme.Transparencies.Accent
 
@@ -121,10 +126,10 @@ local function paint(
 		if primary then
 			transparency = accentTransparency.Selected
 		elseif variant == "Outline" then
-			text = Theme.Colors.Accent
-			border = Theme.Colors.AccentBorder
+			text = color(Theme.Colors.Accent)
+			border = color(Theme.Colors.AccentBorder)
 		else
-			text = Theme.Colors.Accent
+			text = color(Theme.Colors.Accent)
 			transparency = 0
 		end
 	end
@@ -133,7 +138,7 @@ local function paint(
 		if primary then
 			transparency = accentTransparency.Pressed
 		else
-			background = Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.Subtle.Pressed)
+			background = Theme.shade(color(Theme.Colors.Surface), Theme.ColorModifiers.Subtle.Pressed)
 			transparency = 0
 		end
 	elseif isHovered then
@@ -142,7 +147,7 @@ local function paint(
 				then accentTransparency.SelectedHover
 				else accentTransparency.Hover
 		else
-			background = Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.Subtle.Hover)
+			background = Theme.shade(color(Theme.Colors.Surface), Theme.ColorModifiers.Subtle.Hover)
 			transparency = 0
 		end
 	end
@@ -192,7 +197,7 @@ local function Button(scope: Scope, props: {
 	local pressed = scope:Value(false)
 
 	local function appearance(use: Fusion.Use): Paint
-		return paint(variant, tone, use(disabled), use(selected), use(pressed), use(hovered))
+		return paint(use, variant, tone, use(disabled), use(selected), use(pressed), use(hovered))
 	end
 
 	local background = scope:Spring(scope:Computed(function(use)

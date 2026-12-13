@@ -119,32 +119,32 @@ local function Select(scope: Scope, props: {
 
 	local textColor = scope:Computed(function(use)
 		if use(disabled) then
-			return Theme.Colors.Disabled
+			return use(Theme.Colors.Disabled)
 		end
 		if use(current) == nil then
-			return Theme.Colors.Muted
+			return use(Theme.Colors.Muted)
 		end
-		return Theme.Colors.Text
+		return use(Theme.Colors.Text)
 	end)
 
 	local fieldColor = scope:Spring(scope:Computed(function(use)
 		if use(disabled) then
-			return Theme.Colors.Surface
+			return use(Theme.Colors.Surface)
 		end
 		if use(pressed) then
-			return Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.Surface.Pressed)
+			return Theme.shade(use(Theme.Colors.Surface), Theme.ColorModifiers.Surface.Pressed)
 		end
 		if use(hovered) or use(open) then
-			return Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.Surface.Hover)
+			return Theme.shade(use(Theme.Colors.Surface), Theme.ColorModifiers.Surface.Hover)
 		end
-		return Theme.Colors.Surface
+		return use(Theme.Colors.Surface)
 	end), SPRING_SPEED, 1)
 
 	local chevronColor = scope:Computed(function(use)
 		if use(disabled) then
-			return Theme.Colors.Disabled
+			return use(Theme.Colors.Disabled)
 		end
-		return if use(open) then Theme.Colors.Accent else Theme.Colors.Muted
+		return if use(open) then use(Theme.Colors.Accent) else use(Theme.Colors.Muted)
 	end)
 
 	-- Asset points up. Closed points down; open points up.
@@ -199,9 +199,9 @@ local function Select(scope: Scope, props: {
 			BorderSizePixel = 0,
 			BackgroundColor3 = scope:Computed(function(use)
 				if use(current) == choice.Value then
-					return Theme.Colors.Surface:Lerp(Theme.Colors.Accent, 0.18)
+					return use(Theme.Colors.Surface):Lerp(use(Theme.Colors.Accent), 0.18)
 				end
-				return Theme.shade(Theme.Colors.Surface, Theme.ColorModifiers.Surface.Hover)
+				return Theme.shade(use(Theme.Colors.Surface), Theme.ColorModifiers.Surface.Hover)
 			end),
 			BackgroundTransparency = scope:Computed(function(use)
 				if use(hot) or use(current) == choice.Value then
@@ -225,8 +225,8 @@ local function Select(scope: Scope, props: {
 					Active = false,
 					TextColor3 = scope:Computed(function(use)
 						return if use(current) == choice.Value
-							then Theme.Colors.Accent
-							else Theme.Colors.Text
+							then use(Theme.Colors.Accent)
+							else use(Theme.Colors.Text)
 					end),
 				},
 				Icon(scope, {
@@ -326,7 +326,7 @@ local function Select(scope: Scope, props: {
 			Style.Corner(scope),
 			Style.Stroke(scope, {
 				Color = scope:Computed(function(use)
-					return if use(open) then Theme.Colors.AccentBorder else Theme.Colors.Border
+					return if use(open) then use(Theme.Colors.AccentBorder) else use(Theme.Colors.Border)
 				end),
 				Thickness = Theme.Dimensions.Stroke,
 			}),

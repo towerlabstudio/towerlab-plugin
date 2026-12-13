@@ -1,5 +1,5 @@
 --!strict
-local DEBUG = true
+local DEBUG = require(script.debug)
 
 local App = require(script.App)
 local Icons = require(script.App.Icons)
@@ -43,9 +43,14 @@ local function exportGui(root: Instance)
 	Selection:Set({clone})
 end
 if DEBUG then
-	local exportButton = toolbar:CreateButton("TowerLab.Export", "Export TowerLab's UI", Icons.Logo, "EXPORT")
+	local exportButton = toolbar:CreateButton("TowerLab.Export", "Export TowerLab's UI", Icons.Cube, "EXPORT UI")
 	exportButton.Click:Connect(function()
 		exportGui(app.Root)
+	end)
+	local StudioColors = require(script.App.Modules.StudioColors)
+	local colorsButton = toolbar:CreateButton("TowerLab.Colors", "Export Studio theme colors", Icons.ColorPicker, "COLORS")
+	colorsButton.Click:Connect(function()
+		StudioColors.export()
 	end)
 	--[[local testButton = toolbar:CreateButton("TowerLab.test", "Export TowerLab's UI", Icons.Logo, "DOCSTEST")
 	testButton.Click:Connect(function()

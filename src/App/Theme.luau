@@ -1,5 +1,12 @@
 --!strict
 
+local Fusion = require(script.Parent.Parent.Fusion)
+local PluginConfig = require(script.Parent.Modules.PluginConfig)
+
+local peek = Fusion.peek
+
+type ColorValue = Fusion.Value<Color3>
+
 local function lighten(color: Color3, amount: number): Color3
 	return color:Lerp(Color3.new(1, 1, 1), amount)
 end
@@ -16,27 +23,112 @@ local function shade(color: Color3, amount: number): Color3
 	end
 end
 
+type Palette = {
+	Background: Color3,
+	Text: Color3,
+	Surface: Color3,
+	Muted: Color3,
+	Disabled: Color3,
+	Border: Color3,
+	Accent: Color3,
+	AccentText: Color3,
+	AccentBorder: Color3,
+}
+
+-- Current dark palette. Names match the Studio guide where they were taken from it.
+local DARK: Palette = {
+	Background = Color3.fromRGB(25, 26, 31),
+	Text = Color3.fromRGB(240, 241, 245),
+	Surface = Color3.fromRGB(32, 34, 39),
+	Muted = Color3.fromRGB(106, 111, 129),
+	Disabled = Color3.fromRGB(73, 77, 90),
+	Border = Color3.fromRGB(40, 41, 49),
+	Accent = Color3.fromRGB(45, 212, 191),
+	AccentText = Color3.fromRGB(15, 25, 25),
+	AccentBorder = Color3.fromRGB(22, 107, 96),
+}
+
+local LIGHT: Palette = {
+	Background = Color3.fromRGB(255, 255, 255), -- MainBackground
+	Text = Color3.fromRGB(15, 15, 15), -- Custom near-black
+	Surface = Color3.fromRGB(238, 239, 241), -- Mid / Light
+	Muted = Color3.fromRGB(106, 111, 129), -- DimmedText
+	Disabled = Color3.fromRGB(188, 190, 200), -- ScriptInformation
+	Border = Color3.fromRGB(188, 190, 200), -- InputFieldBorder
+	Accent = Color3.fromRGB(45, 212, 191),
+	AccentText = Color3.fromRGB(15, 25, 25),
+	AccentBorder = Color3.fromRGB(22, 107, 96),
+}
+
+-- Lives for the plugin session. Instances bind these values, and Computeds
+-- must use() them so a theme change repaints an already open widget.
+local themeScope = Fusion.scoped(Fusion)
+
+local function valuesFrom(palette: Palette): { [string]: ColorValue }
+	local values: { [string]: ColorValue } = {}
+	for key, color in palette do
+		values[key] = themeScope:Value(color)
+	end
+	return values
+end
+
+local colors = valuesFrom(DARK)
+local listening = false
+
+local function studioIsLight(): boolean
+	local ok, theme = pcall(function()
+		return settings().Studio.Theme
+	end)
+	if not ok or typeof(theme) ~= "Instance" or not theme:IsA("StudioTheme") then
+		return false
+	end
+	if theme.Name == "Light" then
+		return true
+	end
+	if theme.Name == "Dark" then
+		return false
+	end
+	local colorOk, background = pcall(function()
+		return theme:GetColor(Enum.StudioStyleGuideColor.MainBackground)
+	end)
+	if not colorOk or typeof(background) ~= "Color3" then
+		return false
+	end
+	return (background.R + background.G + background.B) / 3 > 0.6
+end
+
+local function resolvedPalette(): Palette
+	local mode = PluginConfig.getTheme()
+	if mode == "light" then
+		return LIGHT
+	end
+	if mode == "dark" then
+		return DARK
+	end
+	return if studioIsLight() then LIGHT else DARK
+end
+
+local function apply()
+	local palette = resolvedPalette() :: { [string]: Color3 }
+	for key, value in colors do
+		local nextColor = palette[key]
+		if nextColor ~= nil and peek(value) ~= nextColor then
+			value:set(nextColor)
+		end
+	end
+end
+
 local Theme = {
-	-- here is my very own semantic ui design system, inspired by studio (and currently using its colors)
-	-- Background: app bg
-	-- Text: text
-	-- Surface: bg of card, button, input
-	-- Muted: secondary text
-	-- Disabled: disabled text
-	-- Border: border of card, butto, input
-	-- Accent: primary button bg
-	-- AccentText: primary button text
-	-- AccentBorder: primary button border
-	Colors = {
-		Background = Color3.fromRGB(25, 26, 31),
-		Text = Color3.fromRGB(240, 241, 245),
-		Surface = Color3.fromRGB(32, 34, 39),
-		Muted = Color3.fromRGB(106, 111, 129),
-		Disabled = Color3.fromRGB(73, 77, 90),
-		Border = Color3.fromRGB(40, 41, 49),
-		Accent = Color3.fromRGB(45, 212, 191),
-		AccentText = Color3.fromRGB(15, 25, 25),
-		AccentBorder = Color3.fromRGB(22, 107, 96)
+	Colors = colors :: {
+		Background: ColorValue,
+		Text: ColorValue,
+		Surface: ColorValue,
+		Muted: ColorValue,
+		Disabled: ColorValue,
+		Border: ColorValue,
+		Accent: ColorValue,
+		AccentText: ColorValue,
+		AccentBorder: ColorValue,
 	},
 
 	-- fed to shade(). positive lightens, negative darkens.
@@ -73,20 +165,13 @@ local Theme = {
 	shade = shade,
 
 	Typography = {
-		-- font used literally everywhere
 		Font = Enum.Font.BuilderSans,
 		FontBold = Enum.Font.BuilderSansBold,
-		-- smaller text
 		SizeSM = 10,
-		-- fields and normal text
 		SizeMD = 12,
-		-- cards
 		SizeLG = 16,
 	},
 
-	-- 4px scale for new spacing. Field and Compact keep the existing 3px and 5px
-	-- insets (previously PadMD and PadLG). LG is the existing 16px PadXL inset.
-	-- XS and MD are the other paddings already used by the UI.
 	Spacing = {
 		XS = 4,
 		SM = 8,
@@ -107,5 +192,31 @@ local Theme = {
 		Stroke = 1,
 	},
 }
+
+function Theme.getMode(): PluginConfig.ThemeMode
+	return PluginConfig.getTheme()
+end
+
+function Theme.setMode(mode: PluginConfig.ThemeMode)
+	PluginConfig.setTheme(mode)
+	apply()
+end
+
+function Theme.start(): () -> ()
+	apply()
+	if listening then
+		return function() end
+	end
+	listening = true
+	local connection = settings().Studio.ThemeChanged:Connect(function()
+		if PluginConfig.getTheme() == "auto" then
+			apply()
+		end
+	end)
+	return function()
+		connection:Disconnect()
+		listening = false
+	end
+end
 
 return Theme

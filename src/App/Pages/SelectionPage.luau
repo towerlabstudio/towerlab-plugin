@@ -176,7 +176,7 @@ local function SelectionPage(scope: Scope)
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextYAlignment = Enum.TextYAlignment.Top,
 				TextColor3 = scope:Computed(function(use)
-					return if use(noticeWarn) then Theme.Colors.Text else Theme.Colors.Muted
+					return if use(noticeWarn) then use(Theme.Colors.Text) else use(Theme.Colors.Muted)
 				end),
 				Visible = scope:Computed(function(use)
 					return use(notice) ~= "" and use(noticeWarn)

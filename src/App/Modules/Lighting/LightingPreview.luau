@@ -11,11 +11,11 @@ local Lighting = game:GetService("Lighting")
 
 local LightingSerializer = require(script.Parent.LightingSerializer)
 local PlaceStore = require(script.Parent.Parent.PlaceStore)
+local PluginConfig = require(script.Parent.Parent.PluginConfig)
 
 local LightingPreview = {}
 
 local APPLY_MODE = "Replace"
-local APPLY_MODE_KEY = "TowerLab_LightingApplyMode"
 local LEGACY_BASELINE_ATTR = "LCP_Baseline"
 local BASELINE_NAME = "LightingBaseline"
 local BASELINE_VERSION = 1
@@ -43,7 +43,6 @@ export type Result = {
 	message: string,
 }
 
-local pluginRef: Plugin? = nil
 local applyMode: ApplyMode = "Replace"
 local started = false
 
@@ -174,17 +173,12 @@ local function adoptLegacyBaseline()
 	end
 end
 
-function LightingPreview.start(host: Plugin)
+function LightingPreview.start(_host: Plugin)
 	if started then
 		return
 	end
 	started = true
-	pluginRef = host
-
-	local saved = host:GetSetting(APPLY_MODE_KEY)
-	if saved == "Replace" or saved == "Stack" then
-		applyMode = saved
-	end
+	applyMode = PluginConfig.getApplyMode()
 
 	adoptLegacyBaseline()
 
@@ -199,10 +193,7 @@ end
 
 function LightingPreview.setApplyMode(mode: ApplyMode): Result
 	applyMode = mode
-	local host = pluginRef
-	if host then
-		host:SetSetting(APPLY_MODE_KEY, mode)
-	end
+	PluginConfig.setApplyMode(mode)
 	local message = "Apply mode set to " .. mode
 	print("TowerLab: " .. message)
 	return { ok = true, message = message }

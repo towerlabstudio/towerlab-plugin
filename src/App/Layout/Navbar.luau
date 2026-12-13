@@ -21,6 +21,7 @@ local function Navbar(scope: Scope, props: {
 	LayoutOrder: number,
 	CurrentPage: Fusion.UsedAs<string>,
 	OnHome: () -> (),
+	OnSettings: () -> (),
 })
 	-- 0 on the home page ("TowerLab"), 1 on every other page ("Home").
 	local away = scope:Tween(scope:Computed(function(use)
@@ -42,20 +43,23 @@ local function Navbar(scope: Scope, props: {
 		}
 	end
 
-	local function iconButton(order: number, name: string, image: string)
+	local function iconButton(order: number, name: string, image: string, onClick: () -> ())
 		return scope:New "ImageButton" {
 			Name = name,
 			LayoutOrder = order,
 			AutoButtonColor = false,
 			BackgroundTransparency = 1,
 			Size = UDim2.new(0, 0, 1, 0),
+			[OnEvent "Activated"] = onClick,
 			[Children] = {
 				Style.Aspect(scope),
 				Layout.Pad(scope, { All = 2 }),
 				scope:New "ImageLabel" {
 					Name = "Icon",
 					Image = image,
+					ImageColor3 = Theme.Colors.Text,
 					BackgroundTransparency = 1,
+					Active = false,
 					Size = UDim2.new(1, 0, 1, 0),
 				}
 			},
@@ -145,8 +149,8 @@ local function Navbar(scope: Scope, props: {
 						AutomaticSize = Enum.AutomaticSize.X,
 						[Children] = {
 							Layout.List(scope, { Dir = "Row", VAlign = "Center" }),
-							--iconButton(1, "Search", Icons.Search),
-							iconButton(2, "Settings", Icons.Settings),
+							--iconButton(1, "Search", Icons.Search, function() end),
+							iconButton(2, "Settings", Icons.Settings, props.OnSettings),
 						},
 					}
 				},

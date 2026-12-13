@@ -4,10 +4,9 @@
 -- Ported from BoxSelect. Majority stays the default inside test.
 local Selection = game:GetService("Selection")
 
-local BoxSelect = {}
+local PluginConfig = require(script.Parent.Parent.PluginConfig)
 
-local INSIDE_KEY = "TowerLab_BoxSelect_Inside"
-local BOX_MODE_KEY = "TowerLab_BoxSelect_Mode"
+local BoxSelect = {}
 
 -- Hard limit on selection-box mode, where each object is its own box
 local MAX_BOXES = 16
@@ -33,35 +32,17 @@ export type Result = {
 
 type Box = { cframe: CFrame, size: Vector3 }
 
-local pluginRef: Plugin? = nil
 local boxMode: BoxMode = "SelectionBox"
 local insideMode: InsideMode = "Majority"
 local started = false
 
-local function isInsideMode(value: any): boolean
-	return value == "Majority" or value == "FullyInside" or value == "Touching"
-end
-
-local function isBoxMode(value: any): boolean
-	return value == "BoundingBox" or value == "SelectionBox"
-end
-
-function BoxSelect.start(host: Plugin)
+function BoxSelect.start(_host: Plugin)
 	if started then
 		return
 	end
 	started = true
-	pluginRef = host
-
-	local savedInside = host:GetSetting(INSIDE_KEY)
-	if isInsideMode(savedInside) then
-		insideMode = savedInside :: InsideMode
-	end
-
-	local savedBox = host:GetSetting(BOX_MODE_KEY)
-	if isBoxMode(savedBox) then
-		boxMode = savedBox :: BoxMode
-	end
+	boxMode = PluginConfig.getBoxMode()
+	insideMode = PluginConfig.getInsideMode()
 end
 
 function BoxSelect.getBoxMode(): BoxMode
@@ -74,10 +55,7 @@ end
 
 function BoxSelect.setBoxMode(mode: BoxMode): Result
 	boxMode = mode
-	local host = pluginRef
-	if host then
-		host:SetSetting(BOX_MODE_KEY, mode)
-	end
+	PluginConfig.setBoxMode(mode)
 	local message = "Mode set to " .. BoxSelect.boxModeLabel(mode)
 	print("TowerLab: " .. message)
 	return { ok = true, message = message }
@@ -85,10 +63,7 @@ end
 
 function BoxSelect.setInsideMode(mode: InsideMode): Result
 	insideMode = mode
-	local host = pluginRef
-	if host then
-		host:SetSetting(INSIDE_KEY, mode)
-	end
+	PluginConfig.setInsideMode(mode)
 	local message = "Inside set to " .. BoxSelect.insideLabel(mode)
 	print("TowerLab: " .. message)
 	return { ok = true, message = message }

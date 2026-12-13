@@ -14,6 +14,8 @@ local BoxSelect = require(script.Modules.Selection.BoxSelect)
 local GeometryPage = require(script.Pages.GeometryPage)
 local GeometryTools = require(script.Modules.Geometry.GeometryTools)
 local PlaceStore = require(script.Modules.PlaceStore)
+local PluginConfig = require(script.Modules.PluginConfig)
+local SettingsPage = require(script.Pages.SettingsPage)
 
 local Children = Fusion.Children
 
@@ -30,11 +32,14 @@ export type AppHandle = {
 -- scopes still inside it.
 local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 	PlaceStore.start()
+	PluginConfig.start(host)
+	local stopTheme = Theme.start()
 	LightingPreview.start(host)
 	BoxSelect.start(host)
 	GeometryTools.start(host)
 
 	local scope = Fusion.scoped(Fusion)
+	table.insert(scope, stopTheme)
 	local currentPage = scope:Value("Home")
 	local navigatingBackward = scope:Value(false)
 
@@ -74,6 +79,9 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 			gt = function(pageScope)
 				return GeometryPage(pageScope)
 			end,
+			settings = function(pageScope)
+				return SettingsPage(pageScope)
+			end,
 		},
 	})
 	--[[Properties = function(pageScope)
@@ -93,6 +101,9 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 				CurrentPage = currentPage,
 				OnHome = function()
 					navigate("Home", true)
+				end,
+				OnSettings = function()
+					navigate("settings")
 				end,
 			}),
 			body,
