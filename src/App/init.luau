@@ -19,6 +19,7 @@ local PluginConfig = require(script.Modules.PluginConfig)
 local SettingsPage = require(script.Pages.SettingsPage)
 
 local Children = Fusion.Children
+local peek = Fusion.peek
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -41,12 +42,18 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 
 	local scope = Fusion.scoped(Fusion)
 	table.insert(scope, stopTheme)
-	local currentPage = scope:Value("Home")
+	local currentPage = scope:Value("home")
+	local lastPage = scope:Value("home")
 	local navigatingBackward = scope:Value(false)
 
 	local function navigate(page: string, backward: boolean?)
 		navigatingBackward:set(backward == true)
+		lastPage:set(peek(currentPage))
 		currentPage:set(page)
+	end
+	local function navigateBack()
+		navigatingBackward:set(true)
+		currentPage:set(peek(lastPage))
 	end
 
 	local body = scope:New "Frame" {
@@ -66,7 +73,7 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 		CurrentPage = currentPage,
 		Backward = navigatingBackward,
 		Pages = {
-			Home = function(pageScope)
+			home = function(pageScope)
 				return HomePage(pageScope, {
 					OnNavigate = navigate,
 				})
@@ -101,10 +108,14 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 				LayoutOrder = 1,
 				CurrentPage = currentPage,
 				OnHome = function()
-					navigate("Home", true)
+					navigate("home", true)
 				end,
 				OnSettings = function()
-					navigate("settings")
+					if peek(currentPage) == "settings" then
+						navigateBack()
+					else
+						navigate("settings")
+					end
 				end,
 			}),
 			body,
