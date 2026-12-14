@@ -30,6 +30,8 @@ live sync with your studio (you need the rojo plugin. i never use this, but you 
 ./scripts/studio.sh
 ```
 
+regarding `./scripts/generate-version.sh`, dont run this script, this is used internally by the github actions deployment workflow
+
 ## debug mode
 
 debug mode adds two more buttons into the toolbar: `EXPORT UI` and `COLORS`. debug mode is enabled once you run `dev.sh` or `studio.sh`, and is not available once you make the production build using `build.sh`.
