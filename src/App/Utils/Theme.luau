@@ -8,7 +8,7 @@ local PluginConfig = require(script.Parent.Parent.Modules.PluginConfig)
 
 local peek = Fusion.peek
 
-local Theme = {}
+local Theme = {} :: ThemeModule
 
 export type Shade = (color: Color3, amount: number) -> Color3
 
@@ -75,6 +75,76 @@ export type ThemeSpec = {
 	Spacing: Spacing,
 	Dimensions: Dimensions,
 	shade: Shade?,
+}
+
+export type LiveColors = {
+	Background: Fusion.Value<Color3>,
+	Surface: Fusion.Value<Color3>,
+	Text: Fusion.Value<Color3>,
+	Muted: Fusion.Value<Color3>,
+	Disabled: Fusion.Value<Color3>,
+	Border: Fusion.Value<Color3>,
+	Accent: Fusion.Value<Color3>,
+	AccentText: Fusion.Value<Color3>,
+	AccentBorder: Fusion.Value<Color3>,
+}
+
+export type LiveColorModifiers = {
+	Accent: { Hover: Fusion.Value<number>, Pressed: Fusion.Value<number>, Selected: Fusion.Value<number> },
+	Surface: { Hover: Fusion.Value<number>, Pressed: Fusion.Value<number>, Selected: Fusion.Value<number> },
+	Subtle: { Hover: Fusion.Value<number>, Pressed: Fusion.Value<number> },
+}
+
+export type LiveTransparencies = {
+	Accent: {
+		Hover: Fusion.Value<number>,
+		Pressed: Fusion.Value<number>,
+		Selected: Fusion.Value<number>,
+		SelectedHover: Fusion.Value<number>,
+	},
+}
+
+export type LiveTypography = {
+	Font: Fusion.Value<EnumItem>,
+	FontBold: Fusion.Value<EnumItem>,
+	SizeSM: Fusion.Value<number>,
+	SizeMD: Fusion.Value<number>,
+	SizeLG: Fusion.Value<number>,
+}
+
+export type LiveSpacing = {
+	XS: Fusion.Value<number>,
+	SM: Fusion.Value<number>,
+	MD: Fusion.Value<number>,
+	LG: Fusion.Value<number>,
+	XL: Fusion.Value<number>,
+	XXL: Fusion.Value<number>,
+	XXXL: Fusion.Value<number>,
+	Field: Fusion.Value<number>,
+	Compact: Fusion.Value<number>,
+}
+
+export type LiveDimensions = {
+	CornerRadius: Fusion.Value<number>,
+	SizeSM: Fusion.Value<number>,
+	SizeMD: Fusion.Value<number>,
+	SizeLG: Fusion.Value<number>,
+	Stroke: Fusion.Value<number>,
+}
+
+export type ThemeModule = {
+	Colors: LiveColors,
+	ColorModifiers: LiveColorModifiers,
+	Transparencies: LiveTransparencies,
+	Typography: LiveTypography,
+	Spacing: LiveSpacing,
+	Dimensions: LiveDimensions,
+
+	addTheme: (name: string, spec: ThemeSpec) -> (),
+	shade: Shade,
+	getMode: () -> PluginConfig.ThemeMode,
+	setMode: (mode: PluginConfig.ThemeMode) -> (),
+	start: () -> (() -> ()),
 }
 
 local registry: { [string]: ThemeSpec } = {}
@@ -163,12 +233,12 @@ function Theme.addTheme(name: string, spec: ThemeSpec)
 	if live == nil then
 		local built = build(spec)
 		live = built
-		Theme.Colors = built.Colors
-		Theme.ColorModifiers = built.ColorModifiers
-		Theme.Transparencies = built.Transparencies
-		Theme.Typography = built.Typography
-		Theme.Spacing = built.Spacing
-		Theme.Dimensions = built.Dimensions
+		Theme.Colors = built.Colors :: LiveColors
+		Theme.ColorModifiers = built.ColorModifiers :: LiveColorModifiers
+		Theme.Transparencies = built.Transparencies :: LiveTransparencies
+		Theme.Typography = built.Typography :: LiveTypography
+		Theme.Spacing = built.Spacing :: LiveSpacing
+		Theme.Dimensions = built.Dimensions :: LiveDimensions
 	end
 	if typeof(spec.shade) == "function" and shadeImpl ~= spec.shade and resolvedName() == name then
 		shadeImpl = spec.shade
