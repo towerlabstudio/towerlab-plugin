@@ -10,9 +10,76 @@ local peek = Fusion.peek
 
 local Theme = {}
 
-local registry: { [string]: { [string]: any } } = {}
+export type Shade = (color: Color3, amount: number) -> Color3
+
+export type ColorTokens = {
+	Background: Color3,
+	Surface: Color3,
+	Text: Color3,
+	Muted: Color3,
+	Disabled: Color3,
+	Border: Color3,
+	Accent: Color3,
+	AccentText: Color3,
+	AccentBorder: Color3,
+}
+
+export type ColorModifiers = {
+	Accent: { Hover: number, Pressed: number, Selected: number },
+	Surface: { Hover: number, Pressed: number, Selected: number },
+	Subtle: { Hover: number, Pressed: number },
+}
+
+export type Transparencies = {
+	Accent: {
+		Hover: number,
+		Pressed: number,
+		Selected: number,
+		SelectedHover: number,
+	},
+}
+
+export type Typography = {
+	Font: EnumItem,
+	FontBold: EnumItem,
+	SizeSM: number,
+	SizeMD: number,
+	SizeLG: number,
+}
+
+export type Spacing = {
+	XS: number,
+	SM: number,
+	MD: number,
+	LG: number,
+	XL: number,
+	XXL: number,
+	XXXL: number,
+	Field: number,
+	Compact: number,
+}
+
+export type Dimensions = {
+	CornerRadius: number,
+	SizeSM: number,
+	SizeMD: number,
+	SizeLG: number,
+	Stroke: number,
+}
+
+export type ThemeSpec = {
+	Colors: ColorTokens,
+	ColorModifiers: ColorModifiers,
+	Transparencies: Transparencies,
+	Typography: Typography,
+	Spacing: Spacing,
+	Dimensions: Dimensions,
+	shade: Shade?,
+}
+
+local registry: { [string]: ThemeSpec } = {}
 local live: { [string]: any }? = nil
-local shadeImpl: (Color3, number) -> Color3 = function(color)
+local shadeImpl: Shade = function(color)
 	return color
 end
 local themeScope = Fusion.scoped(Fusion)
@@ -91,7 +158,7 @@ local function apply()
 	end
 end
 
-function Theme.addTheme(name: string, spec: { [string]: any })
+function Theme.addTheme(name: string, spec: ThemeSpec)
 	registry[name] = spec
 	if live == nil then
 		local built = build(spec)

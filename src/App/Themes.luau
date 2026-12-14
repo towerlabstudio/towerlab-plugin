@@ -4,6 +4,9 @@
 
 local Theme = require(script.Parent.Utils.Theme)
 
+type ThemeSpec = Theme.ThemeSpec
+type Shade = Theme.Shade
+
 local function lighten(color: Color3, amount: number): Color3
 	return color:Lerp(Color3.new(1, 1, 1), amount)
 end
@@ -22,7 +25,12 @@ end
 
 -- Shared design tokens. These should generally stay identical
 -- across themes.
-local Shared = {
+local Shared: {
+	shade: Shade,
+	Typography: Theme.Typography,
+	Spacing: Theme.Spacing,
+	Dimensions: Theme.Dimensions,
+} = {
 	shade = shade,
 
 	Typography = {
@@ -54,7 +62,7 @@ local Shared = {
 	},
 }
 
-local Dark = {
+local Dark: ThemeSpec = {
 	Colors = {
 		Background = Color3.fromRGB(25, 26, 31),
 		Text = Color3.fromRGB(240, 241, 245),
@@ -99,7 +107,7 @@ local Dark = {
 	Dimensions = Shared.Dimensions,
 }
 
-local Light = {
+local Light: ThemeSpec = {
 	Colors = {
 		-- Layout
 		-- yo apparently light mode studio doesnt even HAVE the definition of "background", light mode ui just matches surface and background sobbb
