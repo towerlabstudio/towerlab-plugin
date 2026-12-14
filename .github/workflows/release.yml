@@ -99,7 +99,7 @@ jobs:
           version: 'v1.1.0'
 
       - name: Install project tools
-        run: rokit install
+        run: rokit install --no-trust-check
 
       - name: Build TowerLab
         run: bash scripts/build.sh
