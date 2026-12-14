@@ -4,13 +4,13 @@ Studio plugin for building towers. It docks on the left and opens from a toolbar
 
 Home is a grid of module cards. Each card opens a tool page. Going back is a click anywhere on the header except the search and settings icons. Search is a placeholder and does nothing yet.
 
-| Page id | Card | What it does |
-| --- | --- | --- |
-| `Home` | — | Module grid |
-| `lcp` | Lighting Preview | Apply a lighting-changer module, revert it, or export one |
-| `bs` | Box Selector | Select parts that sit inside a box built from the selection |
-| `gt` | Geometry Tools | Cut, negate, frame, hollow, distribute, and move a model's origin |
-| `settings` | — | Opened from the header. Theme is Auto, Light, or Dark |
+| Page id    | Card             | What it does                                                      |
+| ---------- | ---------------- | ----------------------------------------------------------------- |
+| `Home`     | —                | Module grid                                                       |
+| `lcp`      | Lighting Preview | Apply a lighting-changer module, revert it, or export one         |
+| `bs`       | Box Selector     | Select parts that sit inside a box built from the selection       |
+| `gt`       | Geometry Tools   | Cut, negate, frame, hollow, distribute, and move a model's origin |
+| `settings` | —                | Opened from the header. Theme is Auto, Light, or Dark             |
 
 `PropertiesPage` exists and is not mounted.
 
@@ -18,25 +18,25 @@ Home is a grid of module cards. Each card opens a tool page. Going back is a cli
 
 Luau is `--!strict`. UI is [Fusion 0.3](https://elttob.uk/Fusion/0.3/), vendored at `src/Fusion`. Rojo 7.7.1 is installed with Rokit (`rokit.toml`).
 
-| Path | Role |
-| --- | --- |
-| `plugin.project.json` | Plugin build. The tree is `src` |
-| `default.project.json` | Live sync. `src` is parented under `ServerStorage.TowerLab` |
-| `scripts/watch.sh` | `rojo build plugin.project.json --plugin TowerLab.rbxm --watch` |
-| `scripts/build.sh` | Writes `TowerLab.rbxm` at the repo root |
-| `scripts/serve.sh` | `rojo serve default.project.json` |
-| `src/init.plugin.luau` | Creates the dock widget and toolbar button, then `App.mount` |
-| `src/App/init.luau` | Root scope, page state, starts every module |
-| `src/App/Pages` | One file per page. Returns the page contents |
-| `src/App/Modules` | Tool behavior. No widgets |
-| `src/App/Components` | Shared controls |
-| `src/App/Utils` | `Layout` and `Style` |
-| `src/App/Layout` | The header |
-| `src/App/Themes.luau` | Light and dark theme objects, registered with `addTheme` |
-| `src/App/Utils/Theme.luau` | Live theme. `addTheme`, mode, and the values the UI reads |
-| `src/App/Icons.luau` | `rbxassetid` names |
-| `src/App/PageRouter.luau` | Mounts the active page and slides the rest out |
-| `.dev` | The standalone plugins these tools were ported from |
+| Path                       | Role                                                            |
+| -------------------------- | --------------------------------------------------------------- |
+| `plugin.project.json`      | Plugin build. The tree is `src`                                 |
+| `default.project.json`     | Live sync. `src` is parented under `ServerStorage.TowerLab`     |
+| `scripts/watch.sh`         | `rojo build plugin.project.json --plugin TowerLab.rbxm --watch` |
+| `scripts/build.sh`         | Writes `TowerLab.rbxm` at the repo root                         |
+| `scripts/serve.sh`         | `rojo serve default.project.json`                               |
+| `src/init.plugin.luau`     | Creates the dock widget and toolbar button, then `App.mount`    |
+| `src/App/init.luau`        | Root scope, page state, starts every module                     |
+| `src/App/Pages`            | One file per page. Returns the page contents                    |
+| `src/App/Modules`          | Tool behavior. No widgets                                       |
+| `src/App/Components`       | Shared controls                                                 |
+| `src/App/Utils`            | `Layout` and `Style`                                            |
+| `src/App/Layout`           | The header                                                      |
+| `src/App/Themes.luau`      | Light and dark theme objects, registered with `addTheme`        |
+| `src/App/Utils/Theme.luau` | Live theme. `addTheme`, mode, and the values the UI reads       |
+| `src/App/Icons.luau`       | `rbxassetid` names                                              |
+| `src/App/PageRouter.luau`  | Mounts the active page and slides the rest out                  |
+| `.dev`                     | The standalone plugins these tools were ported from             |
 
 `src/init.plugin.luau` has `DEBUG`. While it is true, the toolbar gets an Export button that clones the widget into `ServerStorage.TowerLabGui` and selects it.
 
@@ -116,10 +116,10 @@ A tool section on a page reads top to bottom: a bold heading (`SizeMD`, `FontBol
 
 Anything the plugin stores in the place goes in `ServerStorage._TowerLab`, created by `PlaceStore.start`.
 
-| Folder | Lifetime |
-| --- | --- |
-| `Settings` | Saved with the place |
-| `Backups` | Saved with the place. Lighting's revert snapshot is the `LightingBaseline` StringValue here |
+| Folder     | Lifetime                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| `Settings` | Saved with the place                                                                                                  |
+| `Backups`  | Saved with the place. Lighting's revert snapshot is the `LightingBaseline` StringValue here                           |
 | `Volatile` | Cleared when Studio starts. A session id on `StudioService` (not saved in the place) decides that this process is new |
 
 `PlaceStore.park(instance)` reparents into `Volatile`. Do not `Destroy` something the user should be able to undo. A parent change stays on the history stack. A destroy often does not.
