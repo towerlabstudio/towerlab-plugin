@@ -9,7 +9,7 @@ node_modules/
 *.rbxlx.lock
 build/
 dist/
-logs
+logs/
 *.log
 target/
 include/
