@@ -25,13 +25,17 @@ local function GeometryPage(scope: Scope)
 	local canNegate = scope:Value(false)
 	local canDistribute = scope:Value(false)
 	local canEditModel = scope:Value(false)
-	local sizeWatch: RBXScriptConnection? = nil
+	local sizeWatches: { RBXScriptConnection } = {}
+
+	local function clearSizeWatches()
+		for _, connection in ipairs(sizeWatches) do
+			connection:Disconnect()
+		end
+		table.clear(sizeWatches)
+	end
 
 	local function refresh()
-		if sizeWatch ~= nil then
-			sizeWatch:Disconnect()
-			sizeWatch = nil
-		end
+		clearSizeWatches()
 		canHollow:set(GeometryTools.canHollow())
 		canFrame:set(GeometryTools.canFrame())
 		canCut:set(GeometryTools.canCut())
@@ -39,22 +43,18 @@ local function GeometryPage(scope: Scope)
 		canDistribute:set(GeometryTools.canDistribute())
 		canEditModel:set(GeometryTools.canEditModel())
 
-		local part = GeometryTools.getHollowPart()
-		if part ~= nil then
-			sizeWatch = part:GetPropertyChangedSignal("Size"):Connect(function()
-				canHollow:set(GeometryTools.canHollow())
-				canFrame:set(GeometryTools.canFrame())
-			end)
+		for _, inst in ipairs(Selection:Get()) do
+			if inst:IsA("BasePart") then
+				table.insert(sizeWatches, inst:GetPropertyChangedSignal("Size"):Connect(function()
+					canHollow:set(GeometryTools.canHollow())
+					canFrame:set(GeometryTools.canFrame())
+				end))
+			end
 		end
 	end
 
 	table.insert(scope, Selection.SelectionChanged:Connect(refresh))
-	table.insert(scope, function()
-		if sizeWatch ~= nil then
-			sizeWatch:Disconnect()
-			sizeWatch = nil
-		end
-	end)
+	table.insert(scope, clearSizeWatches)
 	refresh()
 
 	local function heading(order: number, text: string)
@@ -152,7 +152,7 @@ local function GeometryPage(scope: Scope)
 
 			hint(3, "Select a part as your mask, press Negate. Then place it inside a wall or frame, and press Cut. You can use multiple masks or select multiple parts."),
 
-			heading(4, "Create frame around part"),
+			heading(4, "Create frame around parts"),
 
 			Button(scope, {
 				LayoutOrder = 5,
@@ -190,7 +190,7 @@ local function GeometryPage(scope: Scope)
 				}),
 			}),
 
-			hint(7, "Creates a floor frame around the selected part. Direction decides where the two holes will be."),
+			hint(7, "Creates a frame around every selected part. Direction decides where the holes will be."),
 
 			-- Direction (vertical / horizontal) moves to settings later.
 			heading(8, "Distribute evenly between parts"),
@@ -263,7 +263,7 @@ local function GeometryPage(scope: Scope)
 				}),
 			}),
 
-			hint(15, "Select a part, set thickness/location, and it turns it into an enclosed box."),
+			hint(15, "Select one or more parts, set thickness and location, and each one becomes an enclosed box."),
 
 			heading(16, "Set Model Origin"),
 

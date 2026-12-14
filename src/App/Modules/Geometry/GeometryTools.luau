@@ -82,18 +82,6 @@ local function selectInstances(instances: { any })
 	Selection:Set(instances)
 end
 
-local function selectedSinglePart(): BasePart?
-	local selected = Selection:Get()
-	if #selected ~= 1 then
-		return nil
-	end
-	local inst = selected[1]
-	if inst:IsA("BasePart") and not inst:IsA("NegateOperation") then
-		return inst
-	end
-	return nil
-end
-
 local function selectedBaseParts(): { BasePart }
 	local list: { BasePart } = {}
 	for _, inst in ipairs(Selection:Get()) do
@@ -671,60 +659,91 @@ function GeometryTools.setDirection(direction: FrameDirection)
 	frameDirection = direction
 end
 
-function GeometryTools.getHollowPart(): BasePart?
-	return selectedSinglePart()
+type ShellJob = {
+	source: BasePart,
+	pieces: { Piece },
+}
+
+-- One job per solid part that can take the shell. Parts that are too small
+-- stay in the selection so a mixed selection still converts what it can.
+local function planShells(makePieces: (BasePart) -> { Piece }?): ({ ShellJob }?, { BasePart }?)
+	local jobs: { ShellJob } = {}
+	local skipped: { BasePart } = {}
+	for _, part in ipairs(negatableParts()) do
+		local pieces = makePieces(part)
+		if pieces ~= nil and part.Parent ~= nil then
+			table.insert(jobs, { source = part, pieces = pieces })
+		else
+			table.insert(skipped, part)
+		end
+	end
+	if #jobs == 0 then
+		return nil
+	end
+	return jobs, skipped
+end
+
+local function applyShells(name: string, display: string, makePieces: (BasePart) -> { Piece }?)
+	local jobs, skipped = planShells(makePieces)
+	if jobs == nil or skipped == nil then
+		return
+	end
+
+	-- New walls must not be parented under a part this action is about to park.
+	local keepClear: { BasePart } = {}
+	for _, job in ipairs(jobs) do
+		table.insert(keepClear, job.source)
+	end
+
+	withRecording(name, display, function()
+		local created: { Instance } = {}
+		for _, job in ipairs(jobs) do
+			if job.source.Parent == nil then
+				return nil
+			end
+			local made = replaceWithPieces(job.source, job.pieces, keepClear, true)
+			if made == nil then
+				return nil
+			end
+			for _, part in ipairs(made) do
+				table.insert(created, part)
+			end
+		end
+		for _, job in ipairs(jobs) do
+			PlaceStore.park(job.source)
+		end
+		for _, part in ipairs(skipped) do
+			local parkedWithSource = false
+			for _, job in ipairs(jobs) do
+				if part:IsDescendantOf(job.source) then
+					parkedWithSource = true
+					break
+				end
+			end
+			if not parkedWithSource and part.Parent ~= nil then
+				table.insert(created, part)
+			end
+		end
+		-- Same undo step as the park: redo selects the walls, undo selects the originals.
+		selectInstances(created)
+		return created
+	end)
 end
 
 function GeometryTools.canHollow(): boolean
-	local part = selectedSinglePart()
-	return part ~= nil and hollowPieces(part) ~= nil
+	return planShells(hollowPieces) ~= nil
 end
 
 function GeometryTools.hollow()
-	local part = selectedSinglePart()
-	if part == nil then
-		return
-	end
-	local pieces = hollowPieces(part)
-	if pieces == nil then
-		return
-	end
-	if part.Parent == nil then
-		return
-	end
-	withRecording("MakeHollow", "Make Hollow", function()
-		local created = replaceWithPieces(part, pieces :: { Piece }, {})
-		if created == nil then
-			return nil
-		end
-		-- Same undo step as the delete: redo selects the walls, undo selects the original part.
-		selectInstances(created)
-		return created
-	end)
+	applyShells("MakeHollow", "Make Hollow", hollowPieces)
 end
 
 function GeometryTools.canFrame(): boolean
-	local part = selectedSinglePart()
-	return part ~= nil and framePieces(part) ~= nil
+	return planShells(framePieces) ~= nil
 end
 
 function GeometryTools.frame()
-	local part = selectedSinglePart()
-	if part == nil then
-		return
-	end
-	local pieces = framePieces(part)
-	if pieces == nil or part.Parent == nil then
-		return
-	end
-	withRecording("CreateFrame", "Frame", function()
-		local created = replaceWithPieces(part, pieces :: { Piece }, {})
-		if created == nil then
-			return nil
-		end
-		selectInstances(created)
-		return created
-	end)
+	applyShells("CreateFrame", "Frame", framePieces)
 end
 
 function GeometryTools.canCut(): boolean

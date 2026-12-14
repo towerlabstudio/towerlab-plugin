@@ -149,7 +149,7 @@ Plugin preferences that are not part of the place go through `PluginConfig`. It 
 
 - Cut takes every selected solid part and the selected negates. Each part is cut in its own space. A negate is parked only if it hits a part.
 - Negate wraps `plugin:Negate` in a recording, because that call does not record on its own.
-- Frame puts walls just outside one part. Thickness is the shared wall thickness. Direction `Y`, `X`, or `Z` leaves that axis open. `Box` covers all six faces. Walls stay the size of the face they cover, so corners stay open.
-- Hollow turns one part into a six-wall room, inside or outside, at the same thickness.
+- Frame puts walls just outside every selected solid part, in one undo step. Thickness is the shared wall thickness. Direction `Y`, `X`, or `Z` leaves that axis open. `Box` covers all six faces. Walls stay the size of the face they cover, so corners stay open. A part that cannot take the frame stays selected.
+- Hollow turns every selected solid part into a six-wall room, inside or outside, at the same thickness, in one undo step. A part that is too small for an inside hollow stays selected.
 - Distribute spaces the parts between the two farthest selected parts.
 - Recenter Origin moves the model pivot to the parts. Parts to Origin moves the parts to the pivot.
