@@ -1,0 +1,134 @@
+name: Release TowerLab
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Semantic version (e.g. 0.2.2)'
+        required: true
+        type: string
+
+      hotfix:
+        description: 'Mark this release as an urgent hotfix'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: towerlab-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and release TowerLab
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Calculate release version
+        id: version
+        env:
+          SEMVER: ${{ inputs.version }}
+          HOTFIX: ${{ inputs.hotfix }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$SEMVER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid semantic version: $SEMVER"
+            exit 1
+          fi
+
+          SUFFIX=""
+          if [[ "$HOTFIX" == "true" ]]; then
+            SUFFIX="H"
+          fi
+
+          FULL_VERSION="${SEMVER}+${BUILD}${SUFFIX}"
+          TAG="v${FULL_VERSION}"
+
+          echo "full_version=$FULL_VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          echo "Preparing TowerLab $FULL_VERSION"
+
+      - name: Check for existing tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists!"
+            exit 1
+          fi
+
+      - name: Generate version.luau
+        env:
+          SEMVER: ${{ inputs.version }}
+          BUILD: ${{ github.run_number }}
+          HOTFIX: ${{ inputs.hotfix }}
+        run: |
+          bash scripts/generate-version.sh "$SEMVER" "$BUILD" "$HOTFIX"
+
+      - name: Commit version and create tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          FULL_VERSION: ${{ steps.version.outputs.full_version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add src/version.luau
+          git commit -m "chore: release TowerLab $FULL_VERSION"
+
+          git tag -a "$TAG" -m "TowerLab $FULL_VERSION"
+
+          git push origin HEAD:main
+          git push origin "$TAG"
+
+      - name: Install Rokit
+        uses: CompeyDev/setup-rokit@v0.1.2
+        with:
+          version: 'v1.1.0'
+
+      - name: Install project tools
+        run: rokit install
+
+      - name: Build TowerLab
+        run: bash scripts/build.sh
+
+      - name: Rename release artifact
+        env:
+          FULL_VERSION: ${{ steps.version.outputs.full_version }}
+        run: |
+          mv TowerLab.rbxm "TowerLab-${FULL_VERSION}.rbxm"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          FULL_VERSION: ${{ steps.version.outputs.full_version }}
+        run: |
+          gh release create "$TAG" \
+            "TowerLab-${FULL_VERSION}.rbxm" \
+            --title "TowerLab $FULL_VERSION" \
+            --generate-notes
+
+      - name: Publish version to TowerLab API
+        env:
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+          FULL_VERSION: ${{ steps.version.outputs.full_version }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://towerlab.acdev.app/api/version" \
+            --header "Authorization: Bearer $API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "{\"version\":\"$FULL_VERSION\"}"
