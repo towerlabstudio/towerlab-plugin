@@ -60,7 +60,7 @@ local function UpdatePage(scope: Scope)
 			BackgroundTransparency = 1,
 			Font = Theme.Typography.Font,
 			Text = step,
-			TextSize = Theme.Typography.SizeMD,
+			TextSize = 20,
 			TextColor3 = Theme.Colors.Text,
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
