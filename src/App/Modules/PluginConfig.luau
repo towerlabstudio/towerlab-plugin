@@ -8,7 +8,7 @@ local HttpService = game:GetService("HttpService")
 local PluginConfig = {}
 
 local KEY = "TowerLab"
-local VERSION = 1
+local VERSION = 2
 
 local LEGACY_BOX_MODE = "TowerLab_BoxSelect_Mode"
 local LEGACY_BOX_INSIDE = "TowerLab_BoxSelect_Inside"
@@ -18,6 +18,7 @@ export type ThemeMode = "auto" | "light" | "dark"
 export type BoxMode = "BoundingBox" | "SelectionBox"
 export type InsideMode = "Majority" | "FullyInside" | "Touching"
 export type ApplyMode = "Replace" | "Stack"
+export type UpdateNotify = "all" | "hotfixes" | "off"
 
 export type Data = {
 	version: number,
@@ -28,6 +29,11 @@ export type Data = {
 	},
 	lighting: {
 		applyMode: ApplyMode,
+	},
+	updates: {
+		notify: UpdateNotify,
+		latest: string,
+		lastUpdated: string,
 	},
 }
 
@@ -43,6 +49,11 @@ local function defaults(): Data
 		},
 		lighting = {
 			applyMode = "Replace",
+		},
+		updates = {
+			notify = "all",
+			latest = "",
+			lastUpdated = "",
 		},
 	}
 end
@@ -65,6 +76,10 @@ local function isApplyMode(value: any): boolean
 	return value == "Replace" or value == "Stack"
 end
 
+local function isUpdateNotify(value: any): boolean
+	return value == "all" or value == "hotfixes" or value == "off"
+end
+
 -- Known fields are copied onto defaults. Unknown fields are dropped.
 -- version 0 is the pre-document settings. When VERSION increases, branch on
 -- fromVersion here before returning.
@@ -85,6 +100,18 @@ local function migrate(source: { [string]: any }): Data
 	local lighting = source.lighting
 	if typeof(lighting) == "table" and isApplyMode(lighting.applyMode) then
 		nextData.lighting.applyMode = lighting.applyMode
+	end
+	local updates = source.updates
+	if typeof(updates) == "table" then
+		if isUpdateNotify(updates.notify) then
+			nextData.updates.notify = updates.notify
+		end
+		if typeof(updates.latest) == "string" then
+			nextData.updates.latest = updates.latest
+		end
+		if typeof(updates.lastUpdated) == "string" then
+			nextData.updates.lastUpdated = updates.lastUpdated
+		end
 	end
 	nextData.version = VERSION
 	return nextData
@@ -188,6 +215,35 @@ function PluginConfig.setApplyMode(mode: ApplyMode)
 		return
 	end
 	data.lighting.applyMode = mode
+	save()
+end
+
+function PluginConfig.getUpdateNotify(): UpdateNotify
+	return data.updates.notify
+end
+
+function PluginConfig.setUpdateNotify(mode: UpdateNotify)
+	if not isUpdateNotify(mode) or data.updates.notify == mode then
+		return
+	end
+	data.updates.notify = mode
+	save()
+end
+
+function PluginConfig.getCachedVersion(): string
+	return data.updates.latest
+end
+
+function PluginConfig.getCachedUpdated(): string
+	return data.updates.lastUpdated
+end
+
+function PluginConfig.setVersionCache(latest: string, lastUpdated: string)
+	if data.updates.latest == latest and data.updates.lastUpdated == lastUpdated then
+		return
+	end
+	data.updates.latest = latest
+	data.updates.lastUpdated = lastUpdated
 	save()
 end
 

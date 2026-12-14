@@ -17,6 +17,8 @@ local GeometryTools = require(script.Modules.Geometry.GeometryTools)
 local PlaceStore = require(script.Modules.PlaceStore)
 local PluginConfig = require(script.Modules.PluginConfig)
 local SettingsPage = require(script.Pages.SettingsPage)
+local UpdatePage = require(script.Pages.UpdatePage)
+local Updates = require(script.Modules.Updates)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -35,6 +37,7 @@ export type AppHandle = {
 local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 	PlaceStore.start()
 	PluginConfig.start(host)
+	local stopUpdates = Updates.start()
 	local stopTheme = Theme.start()
 	LightingPreview.start(host)
 	BoxSelect.start(host)
@@ -42,6 +45,7 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 
 	local scope = Fusion.scoped(Fusion)
 	table.insert(scope, stopTheme)
+	table.insert(scope, stopUpdates)
 	local currentPage = scope:Value("home")
 	local lastPage = scope:Value("home")
 	local navigatingBackward = scope:Value(false)
@@ -88,7 +92,14 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 				return GeometryPage(pageScope)
 			end,
 			settings = function(pageScope)
-				return SettingsPage(pageScope)
+				return SettingsPage(pageScope, {
+					OnUpdate = function()
+						navigate("update")
+					end,
+				})
+			end,
+			update = function(pageScope)
+				return UpdatePage(pageScope)
 			end,
 		},
 	})

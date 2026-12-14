@@ -5,6 +5,7 @@ local Theme = require(script.Parent.Parent.Utils.Theme)
 local Icons = require(script.Parent.Parent.Icons)
 local Layout = require(script.Parent.Parent.Utils.Layout)
 local Style = require(script.Parent.Parent.Utils.Style)
+local Updates = require(script.Parent.Parent.Modules.Updates)
 
 local StarterPlayer = game:GetService("StarterPlayer")
 local TextService = game:GetService("TextService")
@@ -159,12 +160,85 @@ local function Navbar(scope: Scope, props: {
 						Name = "NavbarActions",
 						LayoutOrder = 4,
 						BackgroundTransparency = 1,
+						Active = false,
 						Size = UDim2.new(0, 0, 1, 0),
 						AutomaticSize = Enum.AutomaticSize.X,
 						[Children] = {
-							Layout.List(scope, { Dir = "Row", VAlign = "Center" }),
+							Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.SM, VAlign = "Center" }),
+							-- Quiet text until a release should be shown. Then it becomes a badge.
+							-- Active stays off so a click here still goes home.
+							scope:New "Frame" {
+								Name = "Version",
+								LayoutOrder = 1,
+								Active = false,
+								AutomaticSize = Enum.AutomaticSize.XY,
+								Size = UDim2.fromOffset(0, 0),
+								BackgroundColor3 = Theme.Colors.Background,
+								BackgroundTransparency = scope:Computed(function(use)
+									return if Updates.notice(use) == "none" then 1 else 0
+								end),
+								BorderSizePixel = 0,
+								[Children] = {
+									Style.Corner(scope),
+									Layout.List(scope, {
+										Dir = "Row",
+										Gap = scope:Computed(function(use)
+											return if Updates.notice(use) == "none" then 0 else 4
+										end),
+										VAlign = "Center",
+									}),
+									Layout.Pad(scope, {
+										X = scope:Computed(function(use)
+											return if Updates.notice(use) == "none" then 0 else 6
+										end),
+										Y = scope:Computed(function(use)
+											return if Updates.notice(use) == "none" then 0 else 3
+										end),
+									}),
+									scope:New "ImageLabel" {
+										Name = "Icon",
+										LayoutOrder = 1,
+										Active = false,
+										BackgroundTransparency = 1,
+										Image = Icons.Download,
+										ImageColor3 = scope:Computed(function(use)
+											return if Updates.notice(use) == "hotfix"
+												then use(Theme.Colors.Accent)
+												else use(Theme.Colors.Text)
+										end),
+										ScaleType = Enum.ScaleType.Fit,
+										Size = UDim2.fromOffset(12, 12),
+										Visible = scope:Computed(function(use)
+											return Updates.notice(use) ~= "none"
+										end),
+									},
+									scope:New "TextLabel" {
+										Name = "Label",
+										LayoutOrder = 2,
+										Active = false,
+										AutomaticSize = Enum.AutomaticSize.XY,
+										Size = UDim2.fromOffset(0, 0),
+										BackgroundTransparency = 1,
+										Font = Theme.Typography.Font,
+										Text = "v" .. Updates.current(),
+										TextSize = Theme.Typography.SizeMD,
+										TextColor3 = scope:Computed(function(use)
+											local notice = Updates.notice(use)
+											if notice == "hotfix" then
+												return use(Theme.Colors.Accent)
+											end
+											if notice == "release" then
+												return use(Theme.Colors.Text)
+											end
+											return use(Theme.Colors.Muted)
+										end),
+										TextXAlignment = Enum.TextXAlignment.Left,
+										TextYAlignment = Enum.TextYAlignment.Center,
+									},
+								},
+							},
 							--iconButton(1, "Search", Icons.Search, function() end),
-							iconButton(2, "Settings", Icons.Settings, props.OnSettings),
+							iconButton(3, "Settings", Icons.Settings, props.OnSettings),
 						},
 					}
 				},

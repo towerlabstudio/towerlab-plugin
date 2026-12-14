@@ -10,7 +10,8 @@ Home is a grid of module cards. Each card opens a tool page. Going back is a cli
 | `lcp`      | Lighting Preview | Apply a lighting-changer module, revert it, or export one         |
 | `bs`       | Box Selector     | Select parts that sit inside a box built from the selection       |
 | `gt`       | Geometry Tools   | Cut, negate, frame, hollow, distribute, and move a model's origin |
-| `settings` | —                | Opened from the header. Theme is Auto, Light, or Dark             |
+| `settings` | —                | Opened from the header. Theme, and update notifications            |
+| `update`   | —                | How to install a newer TowerLab from Manage Plugins                |
 
 `PropertiesPage` exists and is not mounted.
 
@@ -137,7 +138,11 @@ ChangeHistoryService:FinishRecording(recordingId, if ok and result ~= nil and re
 
 `Selection:Set` belongs inside that recording so undo restores the previous selection too. Clone a part, parent it, then set `Size` and `CFrame`. History only records property changes after the instance is in the place. If a recording is already open, `PlaceStore` joins it instead of starting a second one.
 
-Plugin preferences that are not part of the place go through `PluginConfig`. It stores one JSON document under the plugin setting `TowerLab`, with `version` for later migrations. Theme, box-select mode, and lighting apply mode live there. `App/Themes.luau` registers each full theme with `Theme.addTheme`. Auto, Light, and Dark swap that whole object. The fields on `Utils/Theme` are Fusion values. Bind them on instances. Inside a `Computed`, read them with `use`.
+Plugin preferences that are not part of the place go through `PluginConfig`. It stores one JSON document under the plugin setting `TowerLab`, with `version` for later migrations. Theme, box-select mode, lighting apply mode, update notifications, and the cached latest release live there.
+
+The header shows `v` plus the installed version from `src/version.luau`. `Updates` reads that cache immediately, then refreshes it from `GET /api/version`. A newer release turns the header text into a badge. A hotfix uses the accent color. Notifications can be all releases, hotfixes only, or off.
+
+`App/Themes.luau` registers each full theme with `Theme.addTheme`. Auto, Light, and Dark swap that whole object. The fields on `Utils/Theme` are Fusion values. Bind them on instances. Inside a `Computed`, read them with `use`.
 
 ## Tools
 
