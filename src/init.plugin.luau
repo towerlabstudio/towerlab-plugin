@@ -52,6 +52,16 @@ if DEBUG then
 	colorsButton.Click:Connect(function()
 		StudioColors.export()
 	end)
+	-- this should become a towerlab utility on its own fr
+	local cameraButton = toolbar:CreateButton("TowerLab.Camera", "Set your CurrentCamera to the selected part", Icons.Camera, "SET CAMERA")
+	cameraButton.Click:Connect(function()
+		local Selection = game:GetService("Selection")
+		local parts = Selection:Get()
+		if #parts > 0 then
+			local part = parts[1]
+			workspace.CurrentCamera.CFrame = part.CFrame
+		end
+	end)
 	--[[local testButton = toolbar:CreateButton("TowerLab.test", "Export TowerLab's UI", Icons.Logo, "DOCSTEST")
 	testButton.Click:Connect(function()
 		plugin:OpenWikiPage("en-us/api-reference/class/Part")
