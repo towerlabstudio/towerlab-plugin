@@ -10,10 +10,11 @@ local Children = Fusion.Children
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local STEPS = {
-	"Open Roblox Studio.",
-	"Navigate to Plugins → Manage Plugins.",
-	"Find TowerLab.",
-	"Click Update.",
+	--"Open Roblox Studio.",
+	"1. Navigate to Plugins → Manage Plugins",
+	"2. Find TowerLab",
+	"3. Click Update",
+	"If you never wanna see this again,\nenable Auto Update there as well"
 }
 
 local function UpdatePage(scope: Scope)
