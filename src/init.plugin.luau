@@ -60,6 +60,11 @@ if DEBUG then
 		if #parts > 0 then
 			local part = parts[1]
 			workspace.CurrentCamera.CFrame = part.CFrame
+		else
+			local part = workspace:FindFirstChild("CameraPart")
+			if part then
+				workspace.CurrentCamera.CFrame = part.CFrame
+			end
 		end
 	end)
 	--[[local testButton = toolbar:CreateButton("TowerLab.test", "Export TowerLab's UI", Icons.Logo, "DOCSTEST")
