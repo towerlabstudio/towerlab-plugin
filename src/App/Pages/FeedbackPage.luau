@@ -114,7 +114,7 @@ local function FeedbackPage(scope: Scope)
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
 			heading(1, "Feedback"),
-			hint(2, "Tell us about a bug or an idea. This does not include your Roblox account."),
+			hint(2, "Tell us about a bug or an idea. Your feedback helps improve TowerLab. No Roblox account information is collected."),
 
 			PropertyRow(scope, {
 				LayoutOrder = 3,
@@ -123,8 +123,8 @@ local function FeedbackPage(scope: Scope)
 					Value = category,
 					Placeholder = "Select",
 					Options = {
-						{ Value = "bug", Label = "Bug" },
 						{ Value = "feature", Label = "Feature" },
+						{ Value = "bug", Label = "Bug" },
 					},
 					Disabled = sending,
 					OnChange = function(value)
