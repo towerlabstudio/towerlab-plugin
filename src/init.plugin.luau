@@ -90,6 +90,6 @@ end
 
 -- cleanup
 plugin.Unloading:Connect(function()
-	Analytics.track("plugin_unloaded")
+	--Analytics.track("plugin_unloaded")
 	app.destroy()
 end)
