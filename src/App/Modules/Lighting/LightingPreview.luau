@@ -283,7 +283,7 @@ function LightingPreview.preview(): Result
 		end
 		-- Replace mode: start from the original lighting so only the selection shows.
 		-- If the baseline was just captured, the current state already is the original.
-		if applyMode == "Replace" and existing ~= nil then
+		if PluginConfig.getApplyMode() == "Replace" and existing ~= nil then
 			LightingSerializer.restoreLightingSnapshot(baseline)
 		end
 

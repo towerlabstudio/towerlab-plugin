@@ -244,7 +244,7 @@ local function LightingPage(scope: Scope)
 						local mode = value :: LightingPreview.ApplyMode
 						applyMode:set(mode)
 						disarmDelete()
-						--show(LightingPreview.setApplyMode(mode))
+						LightingPreview.setApplyMode(mode)
 					end,
 				}),
 			}),
