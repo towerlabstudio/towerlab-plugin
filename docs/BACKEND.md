@@ -8,9 +8,11 @@ version control for the plugin, plus an append-only feedback log from the in-plu
 
 base url: `https://towerlab.acdev.app`
 
-## GET /api/version
+## GET /api/v1/version
 
 retrieves the latest published TowerLab version information.
+
+the legacy alias `GET /api/version` behaves the same way for existing clients.
 
 **authentication:** none required.
 
@@ -43,9 +45,11 @@ the individual components mean:
 
 the `H` suffix is optional and is used to highlight urgent updates to users. it does not affect version comparison. the order of importance is `MAJOR` > `MINOR` > `PATCH` > `BUILD`, meanwhile `H` is purely cosmetical.
 
-## POST /api/version
+## POST /api/v1/version
 
 publishes updated version information. intended for automated deployments through GitHub Actions.
+
+the legacy alias `POST /api/version` behaves the same way for existing clients.
 
 **authentication:** Bearer token required.
 
@@ -74,7 +78,7 @@ only the version string needs to be provided. `lastUpdated` is generated automat
 }
 ```
 
-## POST /api/feedback
+## POST /api/v1/feedback
 
 records a bug report or feature idea from the plugin. the backend only returns success after the JSONL line is appended and flushed to disk.
 
@@ -115,6 +119,52 @@ each accepted request is appended as one compacted JSON line:
 
 writes are serialized so concurrent requests cannot interleave lines.
 
+## POST /api/v1/events
+
+forwards a product analytics event to PostHog. the backend only returns success after PostHog accepts the capture.
+
+**authentication:** none required.
+
+**headers:**
+
+```http
+Content-Type: application/json
+```
+
+**request body:**
+
+shared fields on every event:
+
+```json
+{
+	"event": "module_opened",
+	"installation_id": "a7f2c91e-8b42-4c10-91c3-123456789abc",
+	"plugin_version": "1.0.0+1",
+	"session_id": "b8e3d02f-9c53-5d21-a2e4-234567890def",
+	"timestamp": "2026-12-28T16:00:00.000Z"
+}
+```
+
+`event` is one of `plugin_initialized`, `plugin_opened`, `module_opened`, `feature_used`, `feedback_submitted`, or `feedback_opened`. PostHog receives `installation_id` as `distinct_id` and `product: "towerlab"` is added server-side.
+
+extra fields:
+
+| Event | Fields |
+| ----- | ------ |
+| `module_opened` | `module` (slug, e.g. `geometry_tools`) |
+| `feature_used` | `module`, `feature` |
+| `feedback_submitted` | `category` (`bug` or `feature`), `message` (same constraints as feedback) |
+
+`timestamp` is optional; the server fills one in when omitted.
+
+**response: 200 OK**
+
+```json
+{
+	"success": true
+}
+```
+
 ### errors
 
 | Status | Meaning                                |
@@ -124,6 +174,8 @@ writes are serialized so concurrent requests cannot interleave lines.
 | `413`  | Request body exceeds 16 KiB            |
 | `500`  | Internal server error                  |
 | `404`  | Unknown endpoint                       |
+| `502`  | PostHog capture failed                 |
+| `503`  | `POSTHOG_API_KEY` not configured       |
 
 error bodies are `{ "error": "..." }`. stack traces are never returned.
 
@@ -167,4 +219,6 @@ if the feedback mount is missing, the backend will still start and create an emp
 | `PORT`          | `3000`                     | Server listening port                   |
 | `VERSION_PATH`  | `/app/data/version.json`   | Path to the version manifest            |
 | `FEEDBACK_PATH` | `/app/data/feedback.jsonl` | Path to the feedback JSONL log          |
-| `API_TOKEN`     | None                       | Secret required for publishing versions |
+| `API_TOKEN`       | None                         | Secret required for publishing versions   |
+| `POSTHOG_API_KEY` | None                         | Project API key for `/api/v1/events`      |
+| `POSTHOG_HOST`    | `https://us.i.posthog.com`   | PostHog ingest host (EU/US self-hosted)   |

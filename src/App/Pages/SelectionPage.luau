@@ -8,6 +8,7 @@ local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
 local BoxSelect = require(script.Parent.Parent.Modules.Selection.BoxSelect)
+local Analytics = require(script.Parent.Parent.Modules.Analytics)
 
 local Selection = game:GetService("Selection")
 
@@ -109,7 +110,11 @@ local function SelectionPage(scope: Scope)
 							return not use(canUse)
 						end),
 						OnClick = function()
-							show(BoxSelect.select())
+							local result = BoxSelect.select()
+							if result.ok then
+								Analytics.featureUsed("box_selector", "select_inside")
+							end
+							show(result)
 						end,
 					}),
 				},

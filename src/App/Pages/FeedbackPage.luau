@@ -8,6 +8,7 @@ local Select = require(script.Parent.Parent.Components.Select)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
 local Button = require(script.Parent.Parent.Components.Button)
 local Feedback = require(script.Parent.Parent.Modules.Feedback)
+local Analytics = require(script.Parent.Parent.Modules.Analytics)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -93,6 +94,8 @@ local function FeedbackPage(scope: Scope)
 			end
 			sending:set(false)
 			if ok then
+				local trimmed = (string.gsub(currentMessage, "^%s+", ""):gsub("%s+$", ""))
+				Analytics.feedbackSubmitted(trimmed, currentCategory)
 				failed:set(false)
 				status:set("Thanks. Your feedback was sent.")
 				message:set("")

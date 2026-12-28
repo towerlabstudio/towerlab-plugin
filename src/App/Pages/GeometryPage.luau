@@ -9,6 +9,7 @@ local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
 local NumberInput = require(script.Parent.Parent.Components.NumberInput)
 local GeometryTools = require(script.Parent.Parent.Modules.Geometry.GeometryTools)
+local Analytics = require(script.Parent.Parent.Modules.Analytics)
 
 local Selection = game:GetService("Selection")
 
@@ -130,6 +131,7 @@ local function GeometryPage(scope: Scope)
 						end),
 						OnClick = function()
 							GeometryTools.cut()
+							Analytics.featureUsed("geometry_tools", "cut")
 							refresh()
 						end,
 					})),
@@ -144,6 +146,7 @@ local function GeometryPage(scope: Scope)
 						end),
 						OnClick = function()
 							GeometryTools.negate()
+							Analytics.featureUsed("geometry_tools", "negate")
 							refresh()
 						end,
 					})),
@@ -165,6 +168,7 @@ local function GeometryPage(scope: Scope)
 				end),
 				OnClick = function()
 					GeometryTools.frame()
+					Analytics.featureUsed("geometry_tools", "frame")
 					refresh()
 				end,
 			}),
@@ -206,6 +210,7 @@ local function GeometryPage(scope: Scope)
 				end),
 				OnClick = function()
 					GeometryTools.distribute()
+					Analytics.featureUsed("geometry_tools", "distribute")
 					refresh()
 				end,
 			}),
@@ -225,6 +230,7 @@ local function GeometryPage(scope: Scope)
 				end),
 				OnClick = function()
 					GeometryTools.hollow()
+					Analytics.featureUsed("geometry_tools", "hollow")
 					refresh()
 				end,
 			}),
@@ -284,6 +290,7 @@ local function GeometryPage(scope: Scope)
 						end),
 						OnClick = function()
 							GeometryTools.recenterOrigin()
+							Analytics.featureUsed("geometry_tools", "recenter_origin")
 							refresh()
 						end,
 					})),
@@ -297,6 +304,7 @@ local function GeometryPage(scope: Scope)
 						end),
 						OnClick = function()
 							GeometryTools.partsToOrigin()
+							Analytics.featureUsed("geometry_tools", "parts_to_origin")
 							refresh()
 						end,
 					})),

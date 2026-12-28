@@ -141,7 +141,7 @@ ChangeHistoryService:FinishRecording(recordingId, if ok and result ~= nil and re
 
 Plugin preferences that are not part of the place go through `PluginConfig`. It stores one JSON document under the plugin setting `TowerLab`, with `version` for later migrations. Theme, box-select mode, lighting apply mode, update notifications, the cached latest release, and a permanent `installationId` live there. The installation id is a UUID created once per plugin install and sent with feedback instead of a Roblox user id.
 
-Feedback posts to `POST /api/feedback` with the message, category (`bug` or `feature`), installation id, and plugin version. The page only treats the send as successful when the backend confirms the JSONL write.
+Feedback posts to `POST /api/v1/feedback` with the message, category (`bug` or `feature`), installation id, and plugin version. The page only treats the send as successful when the backend confirms the JSONL write.
 
 The header shows `v` plus the installed version from `src/version.luau`. `Updates` reads that cache immediately, then refreshes it from `GET /api/version`. A newer release turns the header text into a badge. A hotfix uses the accent color. Notifications can be all releases, hotfixes only, or off.
 

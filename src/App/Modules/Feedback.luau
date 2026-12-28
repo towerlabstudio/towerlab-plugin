@@ -1,5 +1,5 @@
 --!strict
--- Sends a bug report or feature idea to POST /api/feedback.
+-- Sends a bug report or feature idea to POST /api/v1/feedback.
 -- installation_id is a plugin-local UUID, not a Roblox user id.
 
 local PluginConfig = require(script.Parent.PluginConfig)
@@ -9,7 +9,7 @@ local HttpService = game:GetService("HttpService")
 
 local Feedback = {}
 
-local FEEDBACK_URL = "https://towerlab.acdev.app/api/feedback"
+local FEEDBACK_URL = "https://towerlab.acdev.app/api/v1/feedback"
 local CURRENT = if typeof(VersionInfo.Version) == "string" then VersionInfo.Version else "0.0.0+0"
 local MAX_MESSAGE_LENGTH = 4000
 local VERSION_PATTERN = "^%d+%.%d+%.%d+%+%d+[Hh]?$"

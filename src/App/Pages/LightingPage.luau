@@ -8,6 +8,7 @@ local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
 local LightingPreview = require(script.Parent.Parent.Modules.Lighting.LightingPreview)
+local Analytics = require(script.Parent.Parent.Modules.Analytics)
 
 local Selection = game:GetService("Selection")
 
@@ -109,7 +110,11 @@ local function LightingPage(scope: Scope)
 		end
 		if peek(deleteArmed) then
 			disarmDelete()
-			show(LightingPreview.deleteBackup())
+			local result = LightingPreview.deleteBackup()
+			if result.ok then
+				Analytics.featureUsed("lighting_preview", "delete_backup")
+			end
+			show(result)
 			return
 		end
 
@@ -173,7 +178,11 @@ local function LightingPage(scope: Scope)
 						end),
 						OnClick = function()
 							disarmDelete()
-							show(LightingPreview.preview())
+							local result = LightingPreview.preview()
+							if result.ok then
+								Analytics.featureUsed("lighting_preview", "preview")
+							end
+							show(result)
 						end,
 					})),
 					slot(2, Button(scope, {
@@ -187,7 +196,11 @@ local function LightingPage(scope: Scope)
 						end),
 						OnClick = function()
 							disarmDelete()
-							show(LightingPreview.undo())
+							local result = LightingPreview.undo()
+							if result.ok then
+								Analytics.featureUsed("lighting_preview", "undo")
+							end
+							show(result)
 						end,
 					})),
 				},
@@ -209,7 +222,11 @@ local function LightingPage(scope: Scope)
 						Fill = true,
 						OnClick = function()
 							disarmDelete()
-							show(LightingPreview.export("v6"))
+							local result = LightingPreview.export("v6")
+							if result.ok then
+								Analytics.featureUsed("lighting_preview", "export_v6")
+							end
+							show(result)
 						end,
 					})),
 					slot(2, Button(scope, {
@@ -220,7 +237,11 @@ local function LightingPage(scope: Scope)
 						Fill = true,
 						OnClick = function()
 							disarmDelete()
-							show(LightingPreview.export("v5.5"))
+							local result = LightingPreview.export("v5.5")
+							if result.ok then
+								Analytics.featureUsed("lighting_preview", "export_v55")
+							end
+							show(result)
 						end,
 					})),
 				},

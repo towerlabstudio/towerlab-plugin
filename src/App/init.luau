@@ -20,6 +20,7 @@ local SettingsPage = require(script.Pages.SettingsPage)
 local UpdatePage = require(script.Pages.UpdatePage)
 local FeedbackPage = require(script.Pages.FeedbackPage)
 local Updates = require(script.Modules.Updates)
+local Analytics = require(script.Modules.Analytics)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -35,9 +36,16 @@ export type AppHandle = {
 -- becomes active, stays through its exit spring, and that scope is destroyed
 -- once the spring settles at zero. Unload cleans the root scope and any page
 -- scopes still inside it.
+local MODULE_ANALYTICS: { [string]: Analytics.ModuleName } = {
+	gt = "geometry_tools",
+	bs = "box_selector",
+	lcp = "lighting_preview",
+}
+
 local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 	PlaceStore.start()
 	PluginConfig.start(host)
+	Analytics.track("plugin_initialized")
 	local stopUpdates = Updates.start()
 	local stopTheme = Theme.start()
 	LightingPreview.start(host)
@@ -55,6 +63,14 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 		navigatingBackward:set(backward == true)
 		lastPage:set(peek(currentPage))
 		currentPage:set(page)
+		if page == "feedback" then
+			Analytics.track("feedback_opened")
+			return
+		end
+		local moduleName = MODULE_ANALYTICS[page]
+		if moduleName ~= nil then
+			Analytics.moduleOpened(moduleName)
+		end
 	end
 	local function navigateBack()
 		navigatingBackward:set(true)

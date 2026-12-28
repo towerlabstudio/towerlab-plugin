@@ -3,6 +3,7 @@ local DEBUG = require(script.debug)
 
 local App = require(script.App)
 local Icons = require(script.App.Icons)
+local Analytics = require(script.App.Modules.Analytics)
 
 --========== widget ==========--
 local widgetInfo = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Left, false, false, 400, 500, 300, 250)
@@ -23,6 +24,17 @@ widget:GetPropertyChangedSignal("Enabled"):Connect(function()
 end)
 
 local app = App.mount(widget, plugin)
+
+local function onWidgetOpened()
+	if widget.Enabled then
+		Analytics.track("plugin_opened")
+	end
+end
+
+if widget.Enabled then
+	onWidgetOpened()
+end
+widget:GetPropertyChangedSignal("Enabled"):Connect(onWidgetOpened)
 
 -- debug mode stuff
 local function exportGui(root: Instance)

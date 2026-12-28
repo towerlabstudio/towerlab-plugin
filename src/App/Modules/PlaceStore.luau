@@ -77,6 +77,14 @@ local function ensure(): { [string]: Folder }
 	return folders
 end
 
+function PlaceStore.getSessionId(): string?
+	local sessionId = StudioService:GetAttribute(SESSION_ATTRIBUTE)
+	if typeof(sessionId) ~= "string" or sessionId == "" then
+		return nil
+	end
+	return string.lower(sessionId)
+end
+
 function PlaceStore.start()
 	if started then
 		return
