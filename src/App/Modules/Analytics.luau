@@ -3,13 +3,13 @@
 
 local PluginConfig = require(script.Parent.PluginConfig)
 local PlaceStore = require(script.Parent.PlaceStore)
+local TowerLabHttp = require(script.Parent.TowerLabHttp)
 local VersionInfo = require(script.Parent.Parent.Parent.version) :: { Version: string }
 
 local HttpService = game:GetService("HttpService")
 
 local Analytics = {}
 
-local EVENTS_URL = "https://towerlab.acdev.app/api/v1/events"
 local CURRENT = if typeof(VersionInfo.Version) == "string" then VersionInfo.Version else "0.0.0+0"
 local VERSION_PATTERN = "^%d+%.%d+%.%d+%+%d+[Hh]?$"
 
@@ -24,6 +24,11 @@ export type EventName =
 	| "feedback_opened"
 
 export type ModuleName = "geometry_tools" | "box_selector" | "lighting_preview"
+
+local STARTUP_EVENTS: { [EventName]: boolean } = {
+	plugin_initialized = true,
+	plugin_opened = true,
+}
 
 local function utcTimestamp(): string
 	return os.date("!%Y-%m-%dT%H:%M:%SZ")
@@ -63,8 +68,8 @@ local function send(payload: { [string]: any })
 		end
 
 		pcall(function()
-			HttpService:RequestAsync({
-				Url = EVENTS_URL,
+			TowerLabHttp.request({
+				Path = "/api/v1/events",
 				Method = "POST",
 				Headers = {
 					["Content-Type"] = "application/json",
@@ -76,19 +81,30 @@ local function send(payload: { [string]: any })
 	end)
 end
 
+local function sendEvent(payload: { [string]: any })
+	local event = payload.event
+	if typeof(event) == "string" and STARTUP_EVENTS[event :: EventName] then
+		TowerLabHttp.whenStartupReady(function()
+			send(payload)
+		end)
+		return
+	end
+	send(payload)
+end
+
 function Analytics.track(event: EventName)
-	send({ event = event })
+	sendEvent({ event = event })
 end
 
 function Analytics.moduleOpened(moduleName: ModuleName)
-	send({
+	sendEvent({
 		event = "module_opened",
 		module = moduleName,
 	})
 end
 
 function Analytics.featureUsed(moduleName: ModuleName, feature: string)
-	send({
+	sendEvent({
 		event = "feature_used",
 		module = moduleName,
 		feature = feature,
@@ -96,7 +112,7 @@ function Analytics.featureUsed(moduleName: ModuleName, feature: string)
 end
 
 function Analytics.feedbackSubmitted(message: string, category: string)
-	send({
+	sendEvent({
 		event = "feedback_submitted",
 		message = message,
 		category = category,

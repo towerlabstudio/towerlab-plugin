@@ -3,13 +3,12 @@
 -- installation_id is a plugin-local UUID, not a Roblox user id.
 
 local PluginConfig = require(script.Parent.PluginConfig)
+local TowerLabHttp = require(script.Parent.TowerLabHttp)
 local VersionInfo = require(script.Parent.Parent.Parent.version) :: { Version: string }
 
 local HttpService = game:GetService("HttpService")
 
 local Feedback = {}
-
-local FEEDBACK_URL = "https://towerlab.acdev.app/api/v1/feedback"
 local CURRENT = if typeof(VersionInfo.Version) == "string" then VersionInfo.Version else "0.0.0+0"
 local MAX_MESSAGE_LENGTH = 4000
 local VERSION_PATTERN = "^%d+%.%d+%.%d+%+%d+[Hh]?$"
@@ -92,8 +91,8 @@ function Feedback.submit(message: string, category: Category): (boolean, string?
 
 	sending = true
 	local requestOk, response = pcall(function()
-		return HttpService:RequestAsync({
-			Url = FEEDBACK_URL,
+		return TowerLabHttp.request({
+			Path = "/api/v1/feedback",
 			Method = "POST",
 			Headers = {
 				["Content-Type"] = "application/json",

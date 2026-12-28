@@ -5,6 +5,7 @@
 
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
 local PluginConfig = require(script.Parent.PluginConfig)
+local TowerLabHttp = require(script.Parent.TowerLabHttp)
 local VersionInfo = require(script.Parent.Parent.Parent.version) :: { Version: string }
 
 local HttpService = game:GetService("HttpService")
@@ -13,7 +14,6 @@ local peek = Fusion.peek
 
 local Updates = {}
 
-local VERSION_URL = "https://towerlab.acdev.app/api/version"
 local CURRENT = if typeof(VersionInfo.Version) == "string" then VersionInfo.Version else "0.0.0+0"
 
 local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
@@ -157,8 +157,8 @@ end
 
 local function fetchRemote(): (string?, string?)
 	local ok, response = pcall(function()
-		return HttpService:RequestAsync({
-			Url = VERSION_URL,
+		return TowerLabHttp.request({
+			Path = "/api/version",
 			Method = "GET",
 		})
 	end)
@@ -193,6 +193,7 @@ function Updates.refresh()
 		if alive and versionText ~= nil and lastUpdated ~= nil then
 			applyRemote(versionText, lastUpdated)
 		end
+		TowerLabHttp.finishStartup()
 		refreshing = false
 		if alive then
 			checking:set(false)
