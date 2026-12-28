@@ -8,7 +8,9 @@ local Style = require(script.Parent.Parent.Utils.Style)
 local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
+local Checkbox = require(script.Parent.Parent.Components.Checkbox)
 local Updates = require(script.Parent.Parent.Modules.Updates)
+local PluginConfig = require(script.Parent.Parent.Modules.PluginConfig)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -20,6 +22,8 @@ local ROW_HEIGHT = 32
 local function SettingsPage(scope: Scope, props: {
 	OnUpdate: () -> (),
 })
+	local usageAnalytics = scope:Value(PluginConfig.getUsageAnalytics())
+
 	local function heading(order: number, text: string)
 		return scope:New "TextLabel" {
 			Name = "Heading",
@@ -111,11 +115,30 @@ local function SettingsPage(scope: Scope, props: {
 
 			hint(3, "Auto follows the Studio theme and updates when that theme changes."),
 
-			heading(4, "Updates"),
+			heading(4, "Privacy & Analytics"),
+
+			PropertyRow(scope, {
+				LayoutOrder = 5,
+				Label = "Usage analytics",
+				Control = Checkbox(scope, {
+					Value = peek(usageAnalytics),
+					OnChange = function(enabled)
+						usageAnalytics:set(enabled)
+						PluginConfig.setUsageAnalytics(enabled)
+					end,
+				}),
+			}),
+
+			hint(
+				6,
+				"Help improve TowerLab by sharing anonymous usage information. No Roblox account information is sent. You can turn this off at any time."
+			),
+
+			heading(7, "Updates"),
 
 			scope:New "Frame" {
 				Name = "UpdateBanner",
-				LayoutOrder = 5,
+				LayoutOrder = 8,
 				Visible = scope:Computed(function(use)
 					return Updates.pending(use) ~= "none"
 				end),
@@ -155,7 +178,7 @@ local function SettingsPage(scope: Scope, props: {
 
 			scope:New "Frame" {
 				Name = "UpdateActions",
-				LayoutOrder = 6,
+				LayoutOrder = 9,
 				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -188,13 +211,13 @@ local function SettingsPage(scope: Scope, props: {
 			},
 
 			PropertyRow(scope, {
-				LayoutOrder = 7,
+				LayoutOrder = 10,
 				Label = "Current version",
 				Control = readOnly(Updates.formatVersion(Updates.current())),
 			}),
 
 			PropertyRow(scope, {
-				LayoutOrder = 8,
+				LayoutOrder = 11,
 				Label = "Latest version",
 				Control = readOnly(scope:Computed(function(use)
 					return Updates.formatVersion(use(Updates.Latest))
@@ -202,7 +225,7 @@ local function SettingsPage(scope: Scope, props: {
 			}),
 
 			PropertyRow(scope, {
-				LayoutOrder = 9,
+				LayoutOrder = 12,
 				Label = "Last update",
 				Control = readOnly(scope:Computed(function(use)
 					return Updates.formatUpdated(use(Updates.Updated))
@@ -210,7 +233,7 @@ local function SettingsPage(scope: Scope, props: {
 			}),
 
 			PropertyRow(scope, {
-				LayoutOrder = 10,
+				LayoutOrder = 13,
 				Label = "Notifications",
 				Control = Select(scope, {
 					Value = peek(Updates.Notify),
@@ -228,7 +251,7 @@ local function SettingsPage(scope: Scope, props: {
 				}),
 			}),
 
-			hint(11, "Enabled notifies about every release. Hotfixes Only notifies about urgent releases. Disabled stays quiet."),
+			hint(14, "Enabled notifies about every release. Hotfixes Only notifies about urgent releases. Disabled stays quiet."),
 		},
 	}
 end

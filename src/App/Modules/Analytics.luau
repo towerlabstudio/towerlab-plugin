@@ -16,6 +16,8 @@ local VERSION_PATTERN = "^%d+%.%d+%.%d+%+%d+[Hh]?$"
 export type EventName =
 	"plugin_initialized"
 	| "plugin_opened"
+	| "plugin_closed"
+	| "plugin_unloaded"
 	| "module_opened"
 	| "feature_used"
 	| "feedback_submitted"
@@ -28,6 +30,9 @@ local function utcTimestamp(): string
 end
 
 local function canSend(): boolean
+	if not PluginConfig.getUsageAnalytics() then
+		return false
+	end
 	if string.match(CURRENT, VERSION_PATTERN) == nil then
 		return false
 	end

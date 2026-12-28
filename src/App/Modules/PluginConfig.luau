@@ -8,7 +8,7 @@ local HttpService = game:GetService("HttpService")
 local PluginConfig = {}
 
 local KEY = "TowerLab"
-local VERSION = 3
+local VERSION = 4
 
 local LEGACY_BOX_MODE = "TowerLab_BoxSelect_Mode"
 local LEGACY_BOX_INSIDE = "TowerLab_BoxSelect_Inside"
@@ -35,6 +35,9 @@ export type Data = {
 		notify: UpdateNotify,
 		latest: string,
 		lastUpdated: string,
+	},
+	privacy: {
+		usageAnalytics: boolean,
 	},
 }
 
@@ -65,6 +68,9 @@ local function defaults(): Data
 			notify = "all",
 			latest = "",
 			lastUpdated = "",
+		},
+		privacy = {
+			usageAnalytics = true,
 		},
 	}
 end
@@ -126,6 +132,10 @@ local function migrate(source: { [string]: any }): Data
 		if typeof(updates.lastUpdated) == "string" then
 			nextData.updates.lastUpdated = updates.lastUpdated
 		end
+	end
+	local privacy = source.privacy
+	if typeof(privacy) == "table" and typeof(privacy.usageAnalytics) == "boolean" then
+		nextData.privacy.usageAnalytics = privacy.usageAnalytics
 	end
 	nextData.version = VERSION
 	return nextData
@@ -267,6 +277,18 @@ function PluginConfig.setVersionCache(latest: string, lastUpdated: string)
 	end
 	data.updates.latest = latest
 	data.updates.lastUpdated = lastUpdated
+	save()
+end
+
+function PluginConfig.getUsageAnalytics(): boolean
+	return data.privacy.usageAnalytics
+end
+
+function PluginConfig.setUsageAnalytics(enabled: boolean)
+	if typeof(enabled) ~= "boolean" or data.privacy.usageAnalytics == enabled then
+		return
+	end
+	data.privacy.usageAnalytics = enabled
 	save()
 end
 

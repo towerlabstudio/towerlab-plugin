@@ -25,16 +25,18 @@ end)
 
 local app = App.mount(widget, plugin)
 
-local function onWidgetOpened()
+local function onWidgetVisibilityChanged()
 	if widget.Enabled then
 		Analytics.track("plugin_opened")
+	else
+		Analytics.track("plugin_closed")
 	end
 end
 
 if widget.Enabled then
-	onWidgetOpened()
+	Analytics.track("plugin_opened")
 end
-widget:GetPropertyChangedSignal("Enabled"):Connect(onWidgetOpened)
+widget:GetPropertyChangedSignal("Enabled"):Connect(onWidgetVisibilityChanged)
 
 -- debug mode stuff
 local function exportGui(root: Instance)
@@ -88,5 +90,6 @@ end
 
 -- cleanup
 plugin.Unloading:Connect(function()
+	Analytics.track("plugin_unloaded")
 	app.destroy()
 end)

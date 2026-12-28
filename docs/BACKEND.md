@@ -145,7 +145,7 @@ shared fields on every event:
 }
 ```
 
-`event` is one of `plugin_initialized`, `plugin_opened`, `module_opened`, `feature_used`, `feedback_submitted`, or `feedback_opened`. PostHog receives `installation_id` as `distinct_id` and `product: "towerlab"` is added server-side.
+`event` is one of `plugin_initialized`, `plugin_opened`, `plugin_closed`, `plugin_unloaded`, `module_opened`, `feature_used`, `feedback_submitted`, or `feedback_opened`. PostHog receives `installation_id` as `distinct_id` and `product: "towerlab"` is added server-side.
 
 extra fields:
 
