@@ -43,9 +43,9 @@ local function HomePage(scope: Scope, props: {
 				BackgroundTransparency = 1,
 				[Children] = {
 					Layout.Grid(scope, { Count = 2, Gap = Theme.Spacing.LG, Cross = CARD_HEIGHT }),
-					moduleCard(1, "Lighting Preview", "lcp", Icons.LightingChangerPreview),
+					moduleCard(1, "Geometry Tools", "gt", Icons.GeometryTools),
 					moduleCard(2, "Box Selector", "bs", Icons.BoxSelect),
-					moduleCard(3, "Geometry Tools", "gt", Icons.GeometryTools),
+					moduleCard(3, "Lighting Preview", "lcp", Icons.LightingChangerPreview),
 					ModuleCard(scope, {
 						LayoutOrder = 4,
 						Label = "Have ideas or bugs?",
