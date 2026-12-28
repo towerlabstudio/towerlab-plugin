@@ -35,18 +35,14 @@ local function ModuleCard(scope: Scope, props: {
 		if use(disabled) then
 			return use(Theme.Colors.AccentBorder)
 		end
-		local color = if outline then use(Theme.Colors.Background) else use(Theme.Colors.Surface)
+		local color = use(Theme.Colors.Surface)
 		if use(selected) then
 			color = Theme.shade(color, use(Theme.ColorModifiers.Surface.Selected))
 		end
 		if use(pressed) then
-			color = Theme.shade(color, if outline
-				then use(Theme.ColorModifiers.Subtle.Pressed)
-				else use(Theme.ColorModifiers.Surface.Pressed))
+			color = Theme.shade(color, use(Theme.ColorModifiers.Surface.Pressed))
 		elseif use(hovered) then
-			color = Theme.shade(color, if outline
-				then use(Theme.ColorModifiers.Subtle.Hover)
-				else use(Theme.ColorModifiers.Surface.Hover))
+			color = Theme.shade(color, use(Theme.ColorModifiers.Surface.Hover))
 		end
 		return color
 	end), SPRING_SPEED, 1)

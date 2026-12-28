@@ -46,23 +46,15 @@ local function HomePage(scope: Scope, props: {
 					moduleCard(1, "Lighting Preview", "lcp", Icons.LightingChangerPreview),
 					moduleCard(2, "Box Selector", "bs", Icons.BoxSelect),
 					moduleCard(3, "Geometry Tools", "gt", Icons.GeometryTools),
-				},
-			},
-			scope:New "Frame" {
-				Name = "FeedbackSlot",
-				LayoutOrder = 2,
-				Size = UDim2.new(1, 0, 0, CARD_HEIGHT),
-				BackgroundTransparency = 1,
-				[Children] = {
 					ModuleCard(scope, {
-						LayoutOrder = 1,
+						LayoutOrder = 4,
 						Label = "Have ideas or bugs?",
-						Icon = Icons.Notes,
+						Icon = Icons.Message,
 						Variant = "Outline",
 						OnActivated = function()
 							props.OnNavigate("feedback")
 						end,
-					}),
+					})
 				},
 			},
 		},

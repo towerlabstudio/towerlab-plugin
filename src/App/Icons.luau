@@ -35,4 +35,5 @@ return {
 	Download = "rbxassetid://71429238114771",
 	Refresh = "rbxassetid://121688986277900",
 	Camera = "rbxassetid://112956735933405",
+	Message = "rbxassetid://93787010486834"
 }
