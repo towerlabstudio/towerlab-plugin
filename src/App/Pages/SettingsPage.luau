@@ -13,6 +13,7 @@ local Updates = require(script.Parent.Parent.Modules.Updates)
 local PluginConfig = require(script.Parent.Parent.Modules.PluginConfig)
 
 local Children = Fusion.Children
+local OnEvent = Fusion.OnEvent
 local peek = Fusion.peek
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -70,6 +71,39 @@ local function SettingsPage(scope: Scope, props: {
 		}
 	end
 
+	local function copyableInstallationId()
+		local id = PluginConfig.getInstallationId()
+		return scope:New "TextBox" {
+			Name = "InstallationId",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Theme.Colors.Surface,
+			TextColor3 = Theme.Colors.Text,
+			Text = id,
+			TextSize = Theme.Typography.SizeMD,
+			Font = Theme.Typography.Font,
+			TextEditable = false,
+			ClearTextOnFocus = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			[Children] = {
+				Style.Corner(scope),
+				Layout.Pad(scope, { All = Theme.Spacing.XS }),
+				Style.Stroke(scope, {
+					Color = Theme.Colors.Border,
+					Thickness = Theme.Dimensions.Stroke,
+				}),
+			},
+			[OnEvent "Focused"] = function(box)
+				task.defer(function()
+					local text = box.Text
+					box.SelectionStart = 1
+					box.CursorPosition = #text + 1
+				end)
+			end,
+		}
+	end
+
 	local function slot(order: number, button: Instance)
 		return scope:New "Frame" {
 			Name = "Slot",
@@ -115,30 +149,11 @@ local function SettingsPage(scope: Scope, props: {
 
 			hint(3, "Auto follows the Studio theme and updates when that theme changes."),
 
-			heading(4, "Privacy & Analytics"),
-
-			PropertyRow(scope, {
-				LayoutOrder = 5,
-				Label = "Usage analytics",
-				Control = Checkbox(scope, {
-					Value = peek(usageAnalytics),
-					OnChange = function(enabled)
-						usageAnalytics:set(enabled)
-						PluginConfig.setUsageAnalytics(enabled)
-					end,
-				}),
-			}),
-
-			hint(
-				6,
-				"Help improve TowerLab by sharing anonymous usage information. No Roblox account information is sent. You can turn this off at any time."
-			),
-
-			heading(7, "Updates"),
+			heading(4, "Updates"),
 
 			scope:New "Frame" {
 				Name = "UpdateBanner",
-				LayoutOrder = 8,
+				LayoutOrder = 5,
 				Visible = scope:Computed(function(use)
 					return Updates.pending(use) ~= "none"
 				end),
@@ -178,7 +193,7 @@ local function SettingsPage(scope: Scope, props: {
 
 			scope:New "Frame" {
 				Name = "UpdateActions",
-				LayoutOrder = 9,
+				LayoutOrder = 6,
 				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -211,13 +226,13 @@ local function SettingsPage(scope: Scope, props: {
 			},
 
 			PropertyRow(scope, {
-				LayoutOrder = 10,
+				LayoutOrder = 7,
 				Label = "Current version",
 				Control = readOnly(Updates.formatVersion(Updates.current())),
 			}),
 
 			PropertyRow(scope, {
-				LayoutOrder = 11,
+				LayoutOrder = 8,
 				Label = "Latest version",
 				Control = readOnly(scope:Computed(function(use)
 					return Updates.formatVersion(use(Updates.Latest))
@@ -225,7 +240,7 @@ local function SettingsPage(scope: Scope, props: {
 			}),
 
 			PropertyRow(scope, {
-				LayoutOrder = 12,
+				LayoutOrder = 9,
 				Label = "Last update",
 				Control = readOnly(scope:Computed(function(use)
 					return Updates.formatUpdated(use(Updates.Updated))
@@ -233,7 +248,7 @@ local function SettingsPage(scope: Scope, props: {
 			}),
 
 			PropertyRow(scope, {
-				LayoutOrder = 13,
+				LayoutOrder = 10,
 				Label = "Notifications",
 				Control = Select(scope, {
 					Value = peek(Updates.Notify),
@@ -251,7 +266,37 @@ local function SettingsPage(scope: Scope, props: {
 				}),
 			}),
 
-			hint(14, "Enabled notifies about every release. Hotfixes Only notifies about urgent releases. Disabled stays quiet."),
+			hint(11, "Enabled notifies about every release. Hotfixes Only notifies about urgent releases. Disabled stays quiet."),
+
+			heading(12, "Privacy & Analytics"),
+
+			PropertyRow(scope, {
+				LayoutOrder = 13,
+				Label = "Usage analytics",
+				Control = Checkbox(scope, {
+					Value = peek(usageAnalytics),
+					OnChange = function(enabled)
+						usageAnalytics:set(enabled)
+						PluginConfig.setUsageAnalytics(enabled)
+					end,
+				}),
+			}),
+
+			hint(
+				14,
+				"Help improve TowerLab by sharing anonymous usage information. No Roblox username, user ID, or project contents are collected. You can turn this off at any time."
+			),
+
+			PropertyRow(scope, {
+				LayoutOrder = 15,
+				Label = "Installation ID",
+				Control = copyableInstallationId(),
+			}),
+
+			hint(
+				16,
+				"A randomly generated identifier used to distinguish this TowerLab installation from others. It is not linked to your Roblox account."
+			),
 		},
 	}
 end
