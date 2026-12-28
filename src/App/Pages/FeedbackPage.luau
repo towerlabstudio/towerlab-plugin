@@ -117,7 +117,7 @@ local function FeedbackPage(scope: Scope)
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
 			heading(1, "Feedback"),
-			hint(2, "Tell us about a bug or an idea. Your feedback helps improve TowerLab. No Roblox account information is collected."),
+			hint(2, "Tell us about a bug or an idea. Your feedback helps improve TowerLab. No Roblox username or user ID is collected."),
 
 			PropertyRow(scope, {
 				LayoutOrder = 3,
