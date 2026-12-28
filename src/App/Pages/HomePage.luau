@@ -10,6 +10,8 @@ local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
+local CARD_HEIGHT = 80
+
 local function HomePage(scope: Scope, props: {
 	OnNavigate: (page: string) -> (),
 })
@@ -30,11 +32,39 @@ local function HomePage(scope: Scope, props: {
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		[Children] = {
-			Layout.Grid(scope, { Count = 2, Gap = Theme.Spacing.LG, Cross = 80 }),
+			Layout.List(scope, { Gap = Theme.Spacing.LG }),
 			Layout.Pad(scope, { All = Theme.Spacing.LG }),
-			moduleCard(1, "Lighting Preview", "lcp", Icons.LightingChangerPreview),
-			moduleCard(2, "Box Selector", "bs", Icons.BoxSelect),
-			moduleCard(3, "Geometry Tools", "gt", Icons.GeometryTools),
+			scope:New "Frame" {
+				Name = "Modules",
+				LayoutOrder = 1,
+				Size = scope:Computed(function(use)
+					return UDim2.new(1, 0, 0, CARD_HEIGHT * 2 + use(Theme.Spacing.LG))
+				end),
+				BackgroundTransparency = 1,
+				[Children] = {
+					Layout.Grid(scope, { Count = 2, Gap = Theme.Spacing.LG, Cross = CARD_HEIGHT }),
+					moduleCard(1, "Lighting Preview", "lcp", Icons.LightingChangerPreview),
+					moduleCard(2, "Box Selector", "bs", Icons.BoxSelect),
+					moduleCard(3, "Geometry Tools", "gt", Icons.GeometryTools),
+				},
+			},
+			scope:New "Frame" {
+				Name = "FeedbackSlot",
+				LayoutOrder = 2,
+				Size = UDim2.new(1, 0, 0, CARD_HEIGHT),
+				BackgroundTransparency = 1,
+				[Children] = {
+					ModuleCard(scope, {
+						LayoutOrder = 1,
+						Label = "Have ideas or bugs?",
+						Icon = Icons.Notes,
+						Variant = "Outline",
+						OnActivated = function()
+							props.OnNavigate("feedback")
+						end,
+					}),
+				},
+			},
 		},
 	}
 end

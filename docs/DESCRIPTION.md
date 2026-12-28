@@ -2,16 +2,17 @@
 
 Studio plugin for building towers. It docks on the left and opens from a toolbar button. The widget is a Fusion app: a header, then one page at a time.
 
-Home is a grid of module cards. Each card opens a tool page. Going back is a click anywhere on the header except the search and settings icons. Search is a placeholder and does nothing yet.
+Home is a grid of module cards. Each card opens a tool page. Under the grid, an outlined card opens feedback. Going back is a click anywhere on the header except the search and settings icons. Search is a placeholder and does nothing yet.
 
-| Page id    | Card             | What it does                                                      |
-| ---------- | ---------------- | ----------------------------------------------------------------- |
-| `Home`     | —                | Module grid                                                       |
-| `lcp`      | Lighting Preview | Apply a lighting-changer module, revert it, or export one         |
-| `bs`       | Box Selector     | Select parts that sit inside a box built from the selection       |
-| `gt`       | Geometry Tools   | Cut, negate, frame, hollow, distribute, and move a model's origin |
-| `settings` | —                | Opened from the header. Theme, and update notifications            |
-| `update`   | —                | How to install a newer TowerLab from Manage Plugins                |
+| Page id    | Card                 | What it does                                                      |
+| ---------- | -------------------- | ----------------------------------------------------------------- |
+| `home`     | —                    | Module grid and feedback card                                     |
+| `lcp`      | Lighting Preview     | Apply a lighting-changer module, revert it, or export one         |
+| `bs`       | Box Selector         | Select parts that sit inside a box built from the selection       |
+| `gt`       | Geometry Tools       | Cut, negate, frame, hollow, distribute, and move a model's origin |
+| `feedback` | Have ideas or bugs?  | Send a bug report or feature idea                                 |
+| `settings` | —                    | Opened from the header. Theme, and update notifications            |
+| `update`   | —                    | How to install a newer TowerLab from Manage Plugins                |
 
 `PropertiesPage` exists and is not mounted.
 
@@ -99,13 +100,13 @@ Each component is `function(scope, props) -> Instance`. Build it inside the page
 
 `NumberInput` — `Value`, `Placeholder`, `Min`, `Max`, `OnChange`. Commits on focus loss. A value outside the range or not a number snaps back.
 
-`TextInput` — `Value`, `Placeholder`, `OnChange`. Commits on focus loss.
+`TextInput` — `Value`, `Placeholder`, `MultiLine`, `OnChange`, `OnInput`. `OnChange` commits on focus loss. `OnInput` fires as the text changes. `MultiLine` wraps and starts from the top.
 
 `Select` — `Value`, `Options`, `Placeholder`, `Disabled`, `OnChange`. `Options` is an `Enum`, or a list of strings, numbers, booleans, `EnumItem`s, or `{ Value, Label }`. The menu is a popup on the dock widget.
 
 `Checkbox` — `Value`, `OnChange`, `Disabled`.
 
-`ModuleCard` — `LayoutOrder`, `Label`, `Icon`, `OnActivated`, `Selected`, `Disabled`. Home uses this.
+`ModuleCard` — `LayoutOrder`, `Label`, `Icon`, `Variant` (`"Solid"`, `"Outline"`), `OnActivated`, `Selected`, `Disabled`. Home uses this. Outline is the feedback card.
 
 `Icon` — `Image`, `Size` (pixels, default `Dimensions.SizeMD`), `Color`, `Transparency`, `Rotation`, `LayoutOrder`. `Active` is false so it does not take clicks.
 
@@ -138,7 +139,9 @@ ChangeHistoryService:FinishRecording(recordingId, if ok and result ~= nil and re
 
 `Selection:Set` belongs inside that recording so undo restores the previous selection too. Clone a part, parent it, then set `Size` and `CFrame`. History only records property changes after the instance is in the place. If a recording is already open, `PlaceStore` joins it instead of starting a second one.
 
-Plugin preferences that are not part of the place go through `PluginConfig`. It stores one JSON document under the plugin setting `TowerLab`, with `version` for later migrations. Theme, box-select mode, lighting apply mode, update notifications, and the cached latest release live there.
+Plugin preferences that are not part of the place go through `PluginConfig`. It stores one JSON document under the plugin setting `TowerLab`, with `version` for later migrations. Theme, box-select mode, lighting apply mode, update notifications, the cached latest release, and a permanent `installationId` live there. The installation id is a UUID created once per plugin install and sent with feedback instead of a Roblox user id.
+
+Feedback posts to `POST /api/feedback` with the message, category (`bug` or `feature`), installation id, and plugin version. The page only treats the send as successful when the backend confirms the JSONL write.
 
 The header shows `v` plus the installed version from `src/version.luau`. `Updates` reads that cache immediately, then refreshes it from `GET /api/version`. A newer release turns the header text into a badge. A hotfix uses the accent color. Notifications can be all releases, hotfixes only, or off.
 

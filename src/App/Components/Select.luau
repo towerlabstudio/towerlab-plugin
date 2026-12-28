@@ -1,6 +1,7 @@
 --!strict
 
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
+local castToState = require(script.Parent.Parent.Parent.Fusion.State.castToState)
 local Theme = require(script.Parent.Parent.Utils.Theme)
 local Icons = require(script.Parent.Parent.Icons)
 local Layout = require(script.Parent.Parent.Utils.Layout)
@@ -82,7 +83,7 @@ local function readOptions(source: any): { Choice }
 end
 
 local function Select(scope: Scope, props: {
-	Value: any?,
+	Value: Fusion.UsedAs<any>?,
 	Options: any,
 	Placeholder: string?,
 	Disabled: Fusion.UsedAs<boolean>?,
@@ -95,7 +96,8 @@ local function Select(scope: Scope, props: {
 	local scrolls = #choices * ROW > MAX_HEIGHT
 
 	local disabled = props.Disabled or false
-	local current = scope:Value(props.Value)
+	local bound = castToState(props.Value)
+	local current = bound or scope:Value(props.Value)
 	local open = scope:Value(false)
 	local hovered = scope:Value(false)
 	local pressed = scope:Value(false)

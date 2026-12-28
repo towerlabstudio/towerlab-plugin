@@ -17,10 +17,15 @@ local function ModuleCard(scope: Scope, props: {
 	LayoutOrder: number,
 	Label: string,
 	Icon: string,
+	Variant: string?,
 	OnActivated: (() -> ())?,
 	Selected: Fusion.UsedAs<boolean>?,
 	Disabled: Fusion.UsedAs<boolean>?,
 })
+	local variant = props.Variant or "Solid"
+	assert(variant == "Solid" or variant == "Outline", `Unknown variant: {variant}`)
+	local outline = variant == "Outline"
+
 	local selected = props.Selected or false
 	local disabled = props.Disabled or false
 	local hovered = scope:Value(false)
@@ -30,16 +35,27 @@ local function ModuleCard(scope: Scope, props: {
 		if use(disabled) then
 			return use(Theme.Colors.AccentBorder)
 		end
-		local color = use(Theme.Colors.Surface)
+		local color = if outline then use(Theme.Colors.Background) else use(Theme.Colors.Surface)
 		if use(selected) then
 			color = Theme.shade(color, use(Theme.ColorModifiers.Surface.Selected))
 		end
 		if use(pressed) then
-			color = Theme.shade(color, use(Theme.ColorModifiers.Surface.Pressed))
+			color = Theme.shade(color, if outline
+				then use(Theme.ColorModifiers.Subtle.Pressed)
+				else use(Theme.ColorModifiers.Surface.Pressed))
 		elseif use(hovered) then
-			color = Theme.shade(color, use(Theme.ColorModifiers.Surface.Hover))
+			color = Theme.shade(color, if outline
+				then use(Theme.ColorModifiers.Subtle.Hover)
+				else use(Theme.ColorModifiers.Surface.Hover))
 		end
 		return color
+	end), SPRING_SPEED, 1)
+
+	local backgroundTransparency = scope:Spring(scope:Computed(function(use)
+		if not outline or use(disabled) or use(selected) or use(pressed) or use(hovered) then
+			return 0
+		end
+		return 1
 	end), SPRING_SPEED, 1)
 
 	local textColor = scope:Computed(function(use)
@@ -50,6 +66,7 @@ local function ModuleCard(scope: Scope, props: {
 		Name = "ModuleCard",
 		LayoutOrder = props.LayoutOrder,
 		BackgroundColor3 = background,
+		BackgroundTransparency = backgroundTransparency,
 		Size = UDim2.new(1, 0, 1, 0),
 		AutoButtonColor = false,
 		BorderSizePixel = 0,
@@ -96,7 +113,10 @@ local function ModuleCard(scope: Scope, props: {
 				LayoutOrder = 1,
 				Image = props.Icon,
 				ImageColor3 = scope:Computed(function(use)
-					return if use(disabled) then use(Theme.Colors.Disabled) else Color3.new(1, 1, 1)
+					if use(disabled) then
+						return use(Theme.Colors.Disabled)
+					end
+					return if outline then use(Theme.Colors.Text) else Color3.new(1, 1, 1)
 				end),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,

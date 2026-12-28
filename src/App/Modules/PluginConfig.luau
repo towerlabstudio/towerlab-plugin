@@ -8,7 +8,7 @@ local HttpService = game:GetService("HttpService")
 local PluginConfig = {}
 
 local KEY = "TowerLab"
-local VERSION = 2
+local VERSION = 3
 
 local LEGACY_BOX_MODE = "TowerLab_BoxSelect_Mode"
 local LEGACY_BOX_INSIDE = "TowerLab_BoxSelect_Inside"
@@ -22,6 +22,7 @@ export type UpdateNotify = "all" | "hotfixes" | "off"
 
 export type Data = {
 	version: number,
+	installationId: string,
 	theme: ThemeMode,
 	boxSelect: {
 		mode: BoxMode,
@@ -39,9 +40,19 @@ export type Data = {
 
 local pluginRef: Plugin? = nil
 
+local function isInstallationId(value: any): boolean
+	return typeof(value) == "string"
+		and string.match(value, "^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$") ~= nil
+end
+
+local function newInstallationId(): string
+	return string.lower(HttpService:GenerateGUID(false))
+end
+
 local function defaults(): Data
 	return {
 		version = VERSION,
+		installationId = newInstallationId(),
 		theme = "auto",
 		boxSelect = {
 			mode = "SelectionBox",
@@ -85,6 +96,9 @@ end
 -- fromVersion here before returning.
 local function migrate(source: { [string]: any }): Data
 	local nextData = defaults()
+	if isInstallationId(source.installationId) then
+		nextData.installationId = string.lower(source.installationId)
+	end
 	if isThemeMode(source.theme) then
 		nextData.theme = source.theme
 	end
@@ -164,10 +178,19 @@ function PluginConfig.start(host: Plugin)
 	end
 
 	local fromVersion = if typeof(parsed.version) == "number" then parsed.version else 0
+	local hadInstallationId = isInstallationId(parsed.installationId)
 	data = migrate(parsed)
-	if fromVersion ~= VERSION then
+	if fromVersion ~= VERSION or not hadInstallationId then
 		save()
 	end
+end
+
+function PluginConfig.getInstallationId(): string
+	if not isInstallationId(data.installationId) then
+		data.installationId = newInstallationId()
+		save()
+	end
+	return data.installationId
 end
 
 function PluginConfig.getTheme(): ThemeMode

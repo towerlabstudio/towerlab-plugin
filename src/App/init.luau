@@ -18,6 +18,7 @@ local PlaceStore = require(script.Modules.PlaceStore)
 local PluginConfig = require(script.Modules.PluginConfig)
 local SettingsPage = require(script.Pages.SettingsPage)
 local UpdatePage = require(script.Pages.UpdatePage)
+local FeedbackPage = require(script.Pages.FeedbackPage)
 local Updates = require(script.Modules.Updates)
 
 local Children = Fusion.Children
@@ -100,6 +101,9 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 			end,
 			update = function(pageScope)
 				return UpdatePage(pageScope)
+			end,
+			feedback = function(pageScope)
+				return FeedbackPage(pageScope)
 			end,
 		},
 	})
