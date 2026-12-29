@@ -7,6 +7,8 @@ local Layout = require(script.Parent.Parent.Utils.Layout)
 local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
+local Heading = require(script.Parent.Parent.Components.Heading)
+local Hint = require(script.Parent.Parent.Components.Hint)
 local BoxSelect = require(script.Parent.Parent.Modules.Selection.BoxSelect)
 local Analytics = require(script.Parent.Parent.Modules.Analytics)
 
@@ -49,37 +51,6 @@ local function SelectionPage(scope: Scope)
 
 	table.insert(scope, Selection.SelectionChanged:Connect(refresh))
 
-	local function heading(order: number, text: string)
-		return scope:New "TextLabel" {
-			Name = "Heading",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 16),
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.FontBold,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Text,
-			TextXAlignment = Enum.TextXAlignment.Left,
-		}
-	end
-
-	local function hint(order: number, text: Fusion.UsedAs<string>)
-		return scope:New "TextLabel" {
-			Name = "Hint",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.Font,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Muted,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-		}
-	end
-
 	return scope:New "Frame" {
 		Name = "SelectionPage",
 		Size = UDim2.new(1, 0, 0, 0),
@@ -89,10 +60,16 @@ local function SelectionPage(scope: Scope)
 			Layout.List(scope, { Gap = Theme.Spacing.SM }),
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
-			hint(1, "Select parts that form a box, then select everything inside it."),
-			hint(2, scope:Computed(function(use)
-				return if use(canUse) then "Selection can be used as a box" else "Select a part, model, or folder"
-			end)),
+			Hint(scope, {
+				LayoutOrder = 1,
+				Text = "Select parts that form a box, then select everything inside it.",
+			}),
+			Hint(scope, {
+				LayoutOrder = 2,
+				Text = scope:Computed(function(use)
+					return if use(canUse) then "Selection can be used as a box" else "Select a part, model, or folder"
+				end),
+			}),
 
 			scope:New "Frame" {
 				Name = "Actions",
@@ -120,7 +97,7 @@ local function SelectionPage(scope: Scope)
 				},
 			},
 
-			heading(4, "Box"),
+			Heading(scope, { LayoutOrder = 4, Text = "Box" }),
 			PropertyRow(scope, {
 				LayoutOrder = 5,
 				Label = "Mode",
@@ -140,9 +117,12 @@ local function SelectionPage(scope: Scope)
 					end,
 				}),
 			}),
-			hint(6, scope:Computed(function(use)
-				return MODE_HINT[use(boxMode)]
-			end)),
+			Hint(scope, {
+				LayoutOrder = 6,
+				Text = scope:Computed(function(use)
+					return MODE_HINT[use(boxMode)]
+				end),
+			}),
 
 			PropertyRow(scope, {
 				LayoutOrder = 7,
@@ -164,9 +144,12 @@ local function SelectionPage(scope: Scope)
 					end,
 				}),
 			}),
-			hint(8, scope:Computed(function(use)
-				return INSIDE_HINT[use(insideMode)]
-			end)),
+			Hint(scope, {
+				LayoutOrder = 8,
+				Text = scope:Computed(function(use)
+					return INSIDE_HINT[use(insideMode)]
+				end),
+			}),
 
 			scope:New "TextLabel" {
 				Name = "Notice",

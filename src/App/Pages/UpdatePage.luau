@@ -3,6 +3,8 @@
 local Fusion = require(script.Parent.Parent.Parent.Fusion)
 local Theme = require(script.Parent.Parent.Utils.Theme)
 local Layout = require(script.Parent.Parent.Utils.Layout)
+local Heading = require(script.Parent.Parent.Components.Heading)
+local Hint = require(script.Parent.Parent.Components.Hint)
 local Updates = require(script.Parent.Parent.Modules.Updates)
 
 local Children = Fusion.Children
@@ -22,34 +24,14 @@ local function UpdatePage(scope: Scope)
 		Layout.List(scope, { Gap = Theme.Spacing.SM }),
 		Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
-		scope:New "TextLabel" {
-			Name = "Heading",
-			LayoutOrder = 1,
-			Size = UDim2.new(1, 0, 0, 16),
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.FontBold,
-			Text = "Update",
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Text,
-			TextXAlignment = Enum.TextXAlignment.Left,
-		},
+		Heading(scope, { LayoutOrder = 1, Text = "Update" }),
 
-		scope:New "TextLabel" {
-			Name = "Available",
+		Hint(scope, {
 			LayoutOrder = 2,
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.Font,
 			Text = scope:Computed(function(use)
 				return "Latest is " .. Updates.formatVersion(use(Updates.Latest)) .. "."
 			end),
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Muted,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-		},
+		}),
 	}
 
 	for index, step in STEPS do

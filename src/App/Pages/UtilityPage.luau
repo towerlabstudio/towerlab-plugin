@@ -9,6 +9,8 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Checkbox = require(script.Parent.Parent.Components.Checkbox)
 local ModuleCard = require(script.Parent.Parent.Components.ModuleCard)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
+local Heading = require(script.Parent.Parent.Components.Heading)
+local Hint = require(script.Parent.Parent.Components.Hint)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -23,37 +25,6 @@ local ROW_HEIGHT = 32
 local function UtilityPage(scope: Scope)
 	local applyToAll = scope:Value(false)
 	local itemId = scope:Value("")
-
-	local function heading(order: number, text: string)
-		return scope:New "TextLabel" {
-			Name = "Heading",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 16),
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.FontBold,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Text,
-			TextXAlignment = Enum.TextXAlignment.Left,
-		}
-	end
-
-	local function hint(order: number, text: string)
-		return scope:New "TextLabel" {
-			Name = "Hint",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.Font,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Muted,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-		}
-	end
 
 	local function syncButton(order: number, text: string, icon: string)
 		--[[return Button(scope, {
@@ -113,7 +84,7 @@ local function UtilityPage(scope: Scope)
 				},
 			},
 
-			heading(2, "Sync"),
+			Heading(scope, { LayoutOrder = 2, Text = "Sync" }),
 
 			scope:New "Frame" {
 				Name = "SyncActions",
@@ -140,9 +111,12 @@ local function UtilityPage(scope: Scope)
 				}),
 			}),
 
-			hint(5, "Off applies to the current selection. On applies to every matching part in the place."),
+			Hint(scope, {
+				LayoutOrder = 5,
+				Text = "Off applies to the current selection. On applies to every matching part in the place.",
+			}),
 
-			heading(6, "More"),
+			Heading(scope, { LayoutOrder = 6, Text = "More" }),
 
 			scope:New "Frame" {
 				Name = "Tools",
@@ -161,7 +135,7 @@ local function UtilityPage(scope: Scope)
 				},
 			},
 
-			heading(8, "Insert item by ID"),
+			Heading(scope, { LayoutOrder = 8, Text = "Insert item by ID" }),
 
 			scope:New "Frame" {
 				Name = "InsertItem",

@@ -9,6 +9,8 @@ local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
 local Checkbox = require(script.Parent.Parent.Components.Checkbox)
+local Heading = require(script.Parent.Parent.Components.Heading)
+local Hint = require(script.Parent.Parent.Components.Hint)
 local Updates = require(script.Parent.Parent.Modules.Updates)
 local PluginConfig = require(script.Parent.Parent.Modules.PluginConfig)
 
@@ -24,37 +26,6 @@ local function SettingsPage(scope: Scope, props: {
 	OnUpdate: () -> (),
 })
 	local usageAnalytics = scope:Value(PluginConfig.getUsageAnalytics())
-
-	local function heading(order: number, text: string)
-		return scope:New "TextLabel" {
-			Name = "Heading",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 16),
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.FontBold,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Text,
-			TextXAlignment = Enum.TextXAlignment.Left,
-		}
-	end
-
-	local function hint(order: number, text: string)
-		return scope:New "TextLabel" {
-			Name = "Hint",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.Font,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Muted,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-		}
-	end
 
 	local function readOnly(text: Fusion.UsedAs<string>)
 		return scope:New "TextLabel" {
@@ -126,7 +97,7 @@ local function SettingsPage(scope: Scope, props: {
 			Layout.List(scope, { Gap = Theme.Spacing.SM }),
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
-			heading(1, "Appearance"),
+			Heading(scope, { LayoutOrder = 1, Text = "Appearance" }),
 
 			PropertyRow(scope, {
 				LayoutOrder = 2,
@@ -147,9 +118,12 @@ local function SettingsPage(scope: Scope, props: {
 				}),
 			}),
 
-			hint(3, "Auto follows the Studio theme and updates when that theme changes."),
+			Hint(scope, {
+				LayoutOrder = 3,
+				Text = "Auto follows the Studio theme and updates when that theme changes.",
+			}),
 
-			heading(4, "Updates"),
+			Heading(scope, { LayoutOrder = 4, Text = "Updates" }),
 
 			scope:New "Frame" {
 				Name = "UpdateBanner",
@@ -266,9 +240,12 @@ local function SettingsPage(scope: Scope, props: {
 				}),
 			}),
 
-			hint(11, "Enabled notifies about every release. Hotfixes Only notifies about urgent releases. Disabled stays quiet."),
+			Hint(scope, {
+				LayoutOrder = 11,
+				Text = "Enabled notifies about every release. Hotfixes Only notifies about urgent releases. Disabled stays quiet.",
+			}),
 
-			heading(12, "Privacy & Analytics"),
+			Heading(scope, { LayoutOrder = 12, Text = "Privacy & Analytics" }),
 
 			PropertyRow(scope, {
 				LayoutOrder = 13,
@@ -282,10 +259,10 @@ local function SettingsPage(scope: Scope, props: {
 				}),
 			}),
 
-			hint(
-				14,
-				"Help improve TowerLab by sharing anonymous usage information. No Roblox username, user ID, or project contents are collected. You can turn this off at any time."
-			),
+			Hint(scope, {
+				LayoutOrder = 14,
+				Text = "Help improve TowerLab by sharing anonymous usage information. No Roblox username, user ID, or project contents are collected. You can turn this off at any time.",
+			}),
 
 			PropertyRow(scope, {
 				LayoutOrder = 15,
@@ -293,10 +270,10 @@ local function SettingsPage(scope: Scope, props: {
 				Control = copyableInstallationId(),
 			}),
 
-			hint(
-				16,
-				"A randomly generated identifier used to distinguish this TowerLab installation from others. It is not linked to your Roblox account."
-			),
+			Hint(scope, {
+				LayoutOrder = 16,
+				Text = "A randomly generated identifier used to distinguish this TowerLab installation from others. It is not linked to your Roblox account.",
+			}),
 		},
 	}
 end

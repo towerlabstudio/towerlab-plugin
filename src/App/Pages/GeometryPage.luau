@@ -8,6 +8,8 @@ local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
 local NumberInput = require(script.Parent.Parent.Components.NumberInput)
+local Heading = require(script.Parent.Parent.Components.Heading)
+local Hint = require(script.Parent.Parent.Components.Hint)
 local GeometryTools = require(script.Parent.Parent.Modules.Geometry.GeometryTools)
 local Analytics = require(script.Parent.Parent.Modules.Analytics)
 
@@ -58,37 +60,6 @@ local function GeometryPage(scope: Scope)
 	table.insert(scope, clearSizeWatches)
 	refresh()
 
-	local function heading(order: number, text: string)
-		return scope:New "TextLabel" {
-			Name = "Heading",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 16),
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.FontBold,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Text,
-			TextXAlignment = Enum.TextXAlignment.Left,
-		}
-	end
-	
-	local function hint(order: number, text: Fusion.UsedAs<string>)
-		return scope:New "TextLabel" {
-			Name = "Hint",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.Font,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Muted,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-		}
-	end
-
 	local function slot(order: number, button: Instance)
 		return scope:New "Frame" {
 			Name = "Slot",
@@ -111,7 +82,7 @@ local function GeometryPage(scope: Scope)
 			Layout.List(scope, { Gap = Theme.Spacing.SM }),
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
-			heading(1, "Cut into part"),
+			Heading(scope, { LayoutOrder = 1, Text = "Cut into part" }),
 
 			scope:New "Frame" {
 				Name = "CutActions",
@@ -153,9 +124,12 @@ local function GeometryPage(scope: Scope)
 				},
 			},
 
-			hint(3, "Select a part as your mask, press Negate. Then place it inside a wall or frame, and press Cut. You can use multiple masks or select multiple parts."),
+			Hint(scope, {
+				LayoutOrder = 3,
+				Text = "Select a part as your mask, press Negate. Then place it inside a wall or frame, and press Cut. You can use multiple masks or select multiple parts.",
+			}),
 
-			heading(4, "Create frame around parts"),
+			Heading(scope, { LayoutOrder = 4, Text = "Create frame around parts" }),
 
 			Button(scope, {
 				LayoutOrder = 5,
@@ -194,10 +168,13 @@ local function GeometryPage(scope: Scope)
 				}),
 			}),
 
-			hint(7, "Creates a frame around every selected part. Direction decides where the holes will be."),
+			Hint(scope, {
+				LayoutOrder = 7,
+				Text = "Creates a frame around every selected part. Direction decides where the holes will be.",
+			}),
 
 			-- Direction (vertical / horizontal) moves to settings later.
-			heading(8, "Distribute evenly between parts"),
+			Heading(scope, { LayoutOrder = 8, Text = "Distribute evenly between parts" }),
 
 			Button(scope, {
 				LayoutOrder = 9,
@@ -215,9 +192,12 @@ local function GeometryPage(scope: Scope)
 				end,
 			}),
 
-			hint(10, "Select multiple parts, and it evenly distributes the parts placed in between the two farthest parts."),
+			Hint(scope, {
+				LayoutOrder = 10,
+				Text = "Select multiple parts, and it evenly distributes the parts placed in between the two farthest parts.",
+			}),
 
-			heading(11, "Hollow / Create room"),
+			Heading(scope, { LayoutOrder = 11, Text = "Hollow / Create room" }),
 
 			Button(scope, {
 				LayoutOrder = 12,
@@ -269,9 +249,12 @@ local function GeometryPage(scope: Scope)
 				}),
 			}),
 
-			hint(15, "Select one or more parts, set thickness and location, and each one becomes an enclosed box."),
+			Hint(scope, {
+				LayoutOrder = 15,
+				Text = "Select one or more parts, set thickness and location, and each one becomes an enclosed box.",
+			}),
 
-			heading(16, "Set Model Origin"),
+			Heading(scope, { LayoutOrder = 16, Text = "Set Model Origin" }),
 
 			scope:New "Frame" {
 				Name = "ModelActions",
@@ -311,7 +294,10 @@ local function GeometryPage(scope: Scope)
 				},
 			},
 
-			hint(18, "Recenter origin sets the model's origin to the center of parts, and parts to origin moves the center of parts to the model's origin."),
+			Hint(scope, {
+				LayoutOrder = 18,
+				Text = "Recenter origin sets the model's origin to the center of parts, and parts to origin moves the center of parts to the model's origin.",
+			}),
 		},
 	}
 end

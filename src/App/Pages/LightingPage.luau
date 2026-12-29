@@ -7,6 +7,8 @@ local Layout = require(script.Parent.Parent.Utils.Layout)
 local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Select = require(script.Parent.Parent.Components.Select)
 local Button = require(script.Parent.Parent.Components.Button)
+local Heading = require(script.Parent.Parent.Components.Heading)
+local Hint = require(script.Parent.Parent.Components.Hint)
 local LightingPreview = require(script.Parent.Parent.Modules.Lighting.LightingPreview)
 local Analytics = require(script.Parent.Parent.Modules.Analytics)
 
@@ -59,37 +61,6 @@ local function LightingPage(scope: Scope)
 	end)
 	table.insert(scope, Selection.SelectionChanged:Connect(refresh))
 	table.insert(scope, LightingPreview.watchBackup(refresh))
-
-	local function heading(order: number, text: string)
-		return scope:New "TextLabel" {
-			Name = "Heading",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 16),
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.FontBold,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Text,
-			TextXAlignment = Enum.TextXAlignment.Left,
-		}
-	end
-
-	local function hint(order: number, text: Fusion.UsedAs<string>)
-		return scope:New "TextLabel" {
-			Name = "Hint",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.Font,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Muted,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-		}
-	end
 
 	local function slot(order: number, button: Instance)
 		return scope:New "Frame" {
@@ -145,21 +116,27 @@ local function LightingPage(scope: Scope)
 			Layout.List(scope, { Gap = Theme.Spacing.SM }),
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
-			hint(1, "Preview, undo, and export lighting changers without playtesting."),
-			--[[hint(2, scope:Computed(function(use)
-				local parts = {}
-				if use(canPreview) then
-					table.insert(parts, "Selection can be previewed")
-				else
-					table.insert(parts, "Select a lighting changer")
-				end
-				if use(hasBackup) then
-					table.insert(parts, "Backup saved")
-				end
-				return table.concat(parts, "  ·  ")
-			end)),]]
+			Hint(scope, {
+				LayoutOrder = 1,
+				Text = "Preview, undo, and export lighting changers without playtesting.",
+			}),
+			--[[Hint(scope, {
+				LayoutOrder = 2,
+				Text = scope:Computed(function(use)
+					local parts = {}
+					if use(canPreview) then
+						table.insert(parts, "Selection can be previewed")
+					else
+						table.insert(parts, "Select a lighting changer")
+					end
+					if use(hasBackup) then
+						table.insert(parts, "Backup saved")
+					end
+					return table.concat(parts, "  ·  ")
+				end),
+			}),]]
 
-			heading(3, "Select a lighting changer"),
+			Heading(scope, { LayoutOrder = 3, Text = "Select a lighting changer" }),
 			scope:New "Frame" {
 				Name = "PreviewActions",
 				LayoutOrder = 4,
@@ -206,7 +183,7 @@ local function LightingPage(scope: Scope)
 				},
 			},
 
-			heading(5, "Export"),
+			Heading(scope, { LayoutOrder = 5, Text = "Export" }),
 			scope:New "Frame" {
 				Name = "ExportActions",
 				LayoutOrder = 6,
@@ -246,9 +223,12 @@ local function LightingPage(scope: Scope)
 					})),
 				},
 			},
-			hint(7, "Writes the current lighting into Workspace and selects it. v6 is one script. v5.5 is one script per effect."),
+			Hint(scope, {
+				LayoutOrder = 7,
+				Text = "Writes the current lighting into Workspace and selects it. v6 is one script. v5.5 is one script per effect.",
+			}),
 
-			heading(8, "Settings"),
+			Heading(scope, { LayoutOrder = 8, Text = "Settings" }),
 			PropertyRow(scope, {
 				LayoutOrder = 9,
 				Label = "Apply Mode",
@@ -269,11 +249,14 @@ local function LightingPage(scope: Scope)
 					end,
 				}),
 			}),
-			hint(10, scope:Computed(function(use)
-				return MODE_HINT[use(applyMode)] or MODE_HINT.Replace
-			end)),
+			Hint(scope, {
+				LayoutOrder = 10,
+				Text = scope:Computed(function(use)
+					return MODE_HINT[use(applyMode)] or MODE_HINT.Replace
+				end),
+			}),
 
-			--heading(11, "Backup"),
+			--Heading(scope, { LayoutOrder = 11, Text = "Backup" }),
 			Button(scope, {
 				LayoutOrder = 12,
 				Text = "Delete backup",
@@ -305,7 +288,10 @@ local function LightingPage(scope: Scope)
 					return use(notice) ~= "" and use(noticeWarn)
 				end),
 			},
-			hint(14, "DANGER: Wipe the current backup if something went wrong, or you wanna clear the current Undo state."),
+			Hint(scope, {
+				LayoutOrder = 14,
+				Text = "DANGER: Wipe the current backup if something went wrong, or you wanna clear the current Undo state.",
+			}),
 		},
 	}
 end

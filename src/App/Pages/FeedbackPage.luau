@@ -7,6 +7,8 @@ local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Select = require(script.Parent.Parent.Components.Select)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
 local Button = require(script.Parent.Parent.Components.Button)
+local Heading = require(script.Parent.Parent.Components.Heading)
+local Hint = require(script.Parent.Parent.Components.Hint)
 local Feedback = require(script.Parent.Parent.Modules.Feedback)
 local Analytics = require(script.Parent.Parent.Modules.Analytics)
 
@@ -29,37 +31,6 @@ local function FeedbackPage(scope: Scope)
 	local sending = scope:Value(false)
 	local status = scope:Value("")
 	local failed = scope:Value(false)
-
-	local function heading(order: number, text: string)
-		return scope:New "TextLabel" {
-			Name = "Heading",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 16),
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.FontBold,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Text,
-			TextXAlignment = Enum.TextXAlignment.Left,
-		}
-	end
-
-	local function hint(order: number, text: string)
-		return scope:New "TextLabel" {
-			Name = "Hint",
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Font = Theme.Typography.Font,
-			Text = text,
-			TextSize = Theme.Typography.SizeMD,
-			TextColor3 = Theme.Colors.Muted,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-		}
-	end
 
 	local canSubmit = scope:Computed(function(use)
 		if use(sending) then
@@ -116,8 +87,11 @@ local function FeedbackPage(scope: Scope)
 			Layout.List(scope, { Gap = Theme.Spacing.SM }),
 			Layout.Pad(scope, { All = Theme.Spacing.MD }),
 
-			heading(1, "Feedback"),
-			hint(2, "Tell us about a bug or an idea. Your feedback helps improve TowerLab. No Roblox username or user ID is collected."),
+			Heading(scope, { LayoutOrder = 1, Text = "Feedback" }),
+			Hint(scope, {
+				LayoutOrder = 2,
+				Text = "Tell us about a bug or an idea. Your feedback helps improve TowerLab. No Roblox username or user ID is collected.",
+			}),
 
 			PropertyRow(scope, {
 				LayoutOrder = 3,
