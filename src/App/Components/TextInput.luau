@@ -16,11 +16,15 @@ local function TextInput(scope: Scope, props: {
 	Value: Fusion.UsedAs<string>?,
 	Placeholder: string?,
 	MultiLine: boolean?,
+	Size: string?,
 	Disabled: Fusion.UsedAs<boolean>?,
 	OnChange: ((string) -> ())?,
 	OnInput: ((string) -> ())?,
 })
 	local multiLine = props.MultiLine == true
+	local sizeName = props.Size or "MD"
+	assert(sizeName == "MD" or sizeName == "SM", `Unknown size: {sizeName}`)
+	local compact = sizeName == "SM"
 	local disabled = props.Disabled or false
 	local bound = castToState(props.Value)
 	local text = bound or scope:Value(if typeof(props.Value) == "string" then props.Value else "")
@@ -38,8 +42,8 @@ local function TextInput(scope: Scope, props: {
 
 		Text = text,
 		PlaceholderText = props.Placeholder or "",
-		TextScaled = not multiLine,
-		TextSize = Theme.Typography.SizeMD,
+		TextScaled = not multiLine and not compact,
+		TextSize = Theme.Typography.SizeLG,
 		TextWrapped = multiLine,
 		MultiLine = multiLine,
 		Font = Theme.Typography.Font,

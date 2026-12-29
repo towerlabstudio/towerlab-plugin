@@ -8,6 +8,7 @@ local PropertyRow = require(script.Parent.Parent.Components.PropertyRow)
 local Button = require(script.Parent.Parent.Components.Button)
 local Checkbox = require(script.Parent.Parent.Components.Checkbox)
 local ModuleCard = require(script.Parent.Parent.Components.ModuleCard)
+local TextInput = require(script.Parent.Parent.Components.TextInput)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -17,9 +18,11 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local FAT_HEIGHT = 40
 local SYNC_HEIGHT = 72
 local CARD_HEIGHT = 72
+local ROW_HEIGHT = 32
 
 local function UtilityPage(scope: Scope)
 	local applyToAll = scope:Value(false)
+	local itemId = scope:Value("")
 
 	local function heading(order: number, text: string)
 		return scope:New "TextLabel" {
@@ -155,7 +158,40 @@ local function UtilityPage(scope: Scope)
 					toolCard(3, "Auto sequencer", Icons.List),
 					toolCard(4, "Fill trusses", Icons.BoxModel),
 					toolCard(5, "Visualize ziplines", Icons.Eye),
-					toolCard(6, "Insert item by ID", Icons.Select),
+				},
+			},
+
+			heading(8, "Insert item by ID"),
+
+			scope:New "Frame" {
+				Name = "InsertItem",
+				LayoutOrder = 9,
+				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
+				BackgroundTransparency = 1,
+				[Children] = {
+					Layout.List(scope, { Dir = "Row", Gap = Theme.Spacing.SM, VAlign = "Center" }),
+					scope:New "Frame" {
+						Name = "IdSlot",
+						LayoutOrder = 1,
+						Size = UDim2.fromScale(0, 1),
+						BackgroundTransparency = 1,
+						[Children] = {
+							Layout.Flex(scope, { Mode = "Fill" }),
+							TextInput(scope, {
+								Value = itemId,
+								Size = "SM",
+								Placeholder = "rbxassetid://0",
+							}),
+						},
+					},
+					Button(scope, {
+						LayoutOrder = 2,
+						Icon = Icons.ChevronRight,
+						IconRotation = 90,
+						Variant = "Solid",
+						Color = "Primary",
+						OnClick = function() end,
+					}),
 				},
 			},
 		},

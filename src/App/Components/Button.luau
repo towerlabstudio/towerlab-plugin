@@ -165,6 +165,7 @@ local function Button(scope: Scope, props: {
 	Fill: boolean?,
 	LayoutOrder: number?,
 	Dir: string?,
+	IconRotation: Fusion.UsedAs<number>?,
 	Disabled: Fusion.UsedAs<boolean>?,
 	Selected: Fusion.UsedAs<boolean>?,
 	OnClick: (() -> ())?,
@@ -264,6 +265,7 @@ local function Button(scope: Scope, props: {
 			Image = props.Icon or "",
 			Size = spec.Icon,
 			Color = textColor,
+			Rotation = props.IconRotation,
 			LayoutOrder = 1,
 		}))
 	end

@@ -40,5 +40,6 @@ return {
 	JumpRope = "rbxassetid://126797619475860",
 	ChevronsUp = "rbxassetid://121567079805082",
 	Killbrick = "rbxassetid://16281097791",
-	ArrowAutofitWidth = "rbxassetid://83508884055417"
+	ArrowAutofitWidth = "rbxassetid://83508884055417",
+	ChevronRight = "rbxassetid://100519033024416"
 }
