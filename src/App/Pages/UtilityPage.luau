@@ -53,7 +53,7 @@ local function UtilityPage(scope: Scope)
 	end
 
 	local function syncButton(order: number, text: string, icon: string)
-		return Button(scope, {
+		--[[return Button(scope, {
 			LayoutOrder = order,
 			Text = text,
 			Icon = icon,
@@ -63,6 +63,13 @@ local function UtilityPage(scope: Scope)
 			Dir = "Col",
 			Fill = true,
 			OnClick = function() end,
+		})]]
+		return ModuleCard(scope, {
+			LayoutOrder = order,
+			Label = text,
+			Icon = icon,
+			Size = "SM",
+			OnActivated = function() end,
 		})
 	end
 
@@ -142,7 +149,7 @@ local function UtilityPage(scope: Scope)
 				end),
 				BackgroundTransparency = 1,
 				[Children] = {
-					Layout.Grid(scope, { Count = 3, Gap = Theme.Spacing.SM, Cross = CARD_HEIGHT }),
+					Layout.Grid(scope, { Count = 4, Gap = Theme.Spacing.SM, Cross = CARD_HEIGHT }),
 					toolCard(1, "Fix stud sizes", Icons.Cube),
 					toolCard(2, "Fix wallhop", Icons.BoxMargin),
 					toolCard(3, "Auto sequencer", Icons.List),
