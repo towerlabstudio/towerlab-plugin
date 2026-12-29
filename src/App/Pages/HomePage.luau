@@ -38,16 +38,17 @@ local function HomePage(scope: Scope, props: {
 				Name = "Modules",
 				LayoutOrder = 1,
 				Size = scope:Computed(function(use)
-					return UDim2.new(1, 0, 0, CARD_HEIGHT * 2 + use(Theme.Spacing.LG))
+					return UDim2.new(1, 0, 0, CARD_HEIGHT * 3 + use(Theme.Spacing.LG) * 2)
 				end),
 				BackgroundTransparency = 1,
 				[Children] = {
 					Layout.Grid(scope, { Count = 2, Gap = Theme.Spacing.LG, Cross = CARD_HEIGHT }),
 					moduleCard(1, "Geometry Tools", "gt", Icons.GeometryTools),
-					moduleCard(2, "Box Selector", "bs", Icons.BoxSelect),
-					moduleCard(3, "Lighting Preview", "lcp", Icons.LightingChangerPreview),
+					moduleCard(2, "Utilities", "ut", Icons.UtilityTools),
+					moduleCard(3, "Box Selector", "bs", Icons.BoxSelect),
+					moduleCard(4, "Lighting Preview", "lcp", Icons.LightingChangerPreview),
 					ModuleCard(scope, {
-						LayoutOrder = 4,
+						LayoutOrder = 5,
 						Label = "Have ideas or bugs?",
 						Icon = Icons.Message,
 						Variant = "Outline",

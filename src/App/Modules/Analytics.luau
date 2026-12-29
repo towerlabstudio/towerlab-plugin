@@ -23,7 +23,7 @@ export type EventName =
 	| "feedback_submitted"
 	| "feedback_opened"
 
-export type ModuleName = "geometry_tools" | "box_selector" | "lighting_preview"
+export type ModuleName = "geometry_tools" | "box_selector" | "lighting_preview" | "utility_tools"
 
 local STARTUP_EVENTS: { [EventName]: boolean } = {
 	plugin_initialized = true,

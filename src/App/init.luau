@@ -14,6 +14,7 @@ local SelectionPage = require(script.Pages.SelectionPage)
 local BoxSelect = require(script.Modules.Selection.BoxSelect)
 local GeometryPage = require(script.Pages.GeometryPage)
 local GeometryTools = require(script.Modules.Geometry.GeometryTools)
+local UtilityPage = require(script.Pages.UtilityPage)
 local PlaceStore = require(script.Modules.PlaceStore)
 local PluginConfig = require(script.Modules.PluginConfig)
 local SettingsPage = require(script.Pages.SettingsPage)
@@ -38,6 +39,7 @@ export type AppHandle = {
 -- scopes still inside it.
 local MODULE_ANALYTICS: { [string]: Analytics.ModuleName } = {
 	gt = "geometry_tools",
+	ut = "utility_tools",
 	bs = "box_selector",
 	lcp = "lighting_preview",
 }
@@ -107,6 +109,9 @@ local function mount(widget: DockWidgetPluginGui, host: Plugin): AppHandle
 			end,
 			gt = function(pageScope)
 				return GeometryPage(pageScope)
+			end,
+			ut = function(pageScope)
+				return UtilityPage(pageScope)
 			end,
 			settings = function(pageScope)
 				return SettingsPage(pageScope, {

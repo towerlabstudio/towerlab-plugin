@@ -273,11 +273,16 @@ local function Button(scope: Scope, props: {
 			LayoutOrder = 2,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
-			Size = if column then UDim2.fromOffset(0, 0) else UDim2.fromScale(0, 1),
-			AutomaticSize = if column then Enum.AutomaticSize.XY else Enum.AutomaticSize.X,
+			Size = if column
+				then (if props.Fill then UDim2.new(1, 0, 0, 0) else UDim2.fromOffset(0, 0))
+				else UDim2.fromScale(0, 1),
+			AutomaticSize = if column
+				then (if props.Fill then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY)
+				else Enum.AutomaticSize.X,
 			Font = Theme.Typography.Font,
 			Text = props.Text or "",
 			TextSize = spec.Text,
+			TextWrapped = column and props.Fill == true,
 			TextColor3 = textColor,
 			TextXAlignment = Enum.TextXAlignment.Center,
 			TextYAlignment = Enum.TextYAlignment.Center,

@@ -36,5 +36,9 @@ return {
 	Download = "rbxassetid://71429238114771",
 	Refresh = "rbxassetid://121688986277900",
 	Camera = "rbxassetid://112956735933405",
-	Message = "rbxassetid://93787010486834"
+	Message = "rbxassetid://93787010486834",
+	JumpRope = "rbxassetid://126797619475860",
+	ChevronsUp = "rbxassetid://121567079805082",
+	Killbrick = "rbxassetid://16281097791",
+	ArrowAutofitWidth = "rbxassetid://83508884055417"
 }

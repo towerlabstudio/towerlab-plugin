@@ -18,6 +18,7 @@ local function ModuleCard(scope: Scope, props: {
 	Label: string,
 	Icon: string,
 	Variant: string?,
+	Size: string?,
 	OnActivated: (() -> ())?,
 	Selected: Fusion.UsedAs<boolean>?,
 	Disabled: Fusion.UsedAs<boolean>?,
@@ -25,6 +26,9 @@ local function ModuleCard(scope: Scope, props: {
 	local variant = props.Variant or "Solid"
 	assert(variant == "Solid" or variant == "Outline", `Unknown variant: {variant}`)
 	local outline = variant == "Outline"
+	local sizeName = props.Size or "MD"
+	assert(sizeName == "MD" or sizeName == "SM", `Unknown size: {sizeName}`)
+	local compact = sizeName == "SM"
 
 	local selected = props.Selected or false
 	local disabled = props.Disabled or false
@@ -95,9 +99,9 @@ local function ModuleCard(scope: Scope, props: {
 		end,
 		[Children] = {
 			Style.Corner(scope),
-			Layout.Pad(scope, { All = Theme.Spacing.Compact }),
+			Layout.Pad(scope, { All = if compact then Theme.Spacing.XS else Theme.Spacing.Compact }),
 			Layout.List(scope, {
-				Gap = Theme.Spacing.Compact,
+				Gap = if compact then Theme.Spacing.XS else Theme.Spacing.Compact,
 				HAlign = "Center",
 				VAlign = "Center",
 			}),
@@ -127,10 +131,15 @@ local function ModuleCard(scope: Scope, props: {
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				Active = false,
-				Size = scope:Computed(function(use)
-					return UDim2.new(1, 0, 0, use(Theme.Dimensions.SizeMD))
-				end),
-				TextScaled = true,
+				Size = if compact
+					then UDim2.new(1, 0, 0, 0)
+					else scope:Computed(function(use)
+						return UDim2.new(1, 0, 0, use(Theme.Dimensions.SizeMD))
+					end),
+				AutomaticSize = if compact then Enum.AutomaticSize.Y else Enum.AutomaticSize.None,
+				TextScaled = not compact,
+				TextWrapped = compact,
+				TextSize = Theme.Typography.SizeMD,
 				TextXAlignment = Enum.TextXAlignment.Center,
 				TextYAlignment = Enum.TextYAlignment.Center,
 				Font = Theme.Typography.Font,
